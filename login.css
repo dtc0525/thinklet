@@ -101,6 +101,28 @@ header {
   color: #000;
 }
 
+.logo-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;              /* space between logo and text */
+  text-decoration: none;  /* remove underline */
+  color: inherit;         /* keep original text color */
+}
+
+.logo-link:hover {
+  opacity: 0.9;           /* optional hover effect (slight fade) */
+}
+
+.logo-text {
+  margin: 0;              /* keep alignment */
+  font-size: inherit;     /* keeps your original text size */
+}
+
+.header-logo {
+  cursor: pointer;
+}
+
+
 /* === RIGHT SIDE (Form Section) === */
 .right {
   flex: 1;
