@@ -1,0 +1,320 @@
+/* === General Page Style === */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+body {
+  background: #f7f9fc;
+  color: #333;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* === Header === */
+.header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 15px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #E3E3E3;
+  backdrop-filter: blur(10px);
+  z-index: 10;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-left h1 {
+  font-size: 1.6em;
+  color: #000000;
+}
+
+.header-logo {
+  width: 50px;
+  height: auto;
+}
+
+.login-btn {
+  background: #E8B931;
+  color: rgb(0, 0, 0);
+  text-decoration: none;
+  padding: 10px 25px;
+  border-radius: 25px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.login-btn:hover {
+  background: #005fcc;
+  transform: scale(1.05);
+}
+
+
+/* === Container === */
+.container {
+  display: flex;
+  flex: 1;
+  min-height: 90vh;
+}
+
+/* === LEFT SIDE (Background + Logo Section) === */
+.left {
+  flex: 1;
+  background: url("Design.png") center/cover no-repeat;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: left;
+  padding: 50px;
+  color: white;
+}
+
+/* Optional dark overlay for better text contrast */
+
+.logo-area {
+  position: relative;
+  z-index: 2;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.logo-text {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.logo {
+  width: 80px;
+  height: auto;
+}
+
+.logo-text h1 {
+  font-size: 2.5em;
+  font-weight: 700;
+  color: #000000; /* white text over image */
+}
+
+.logo-area p {
+  font-size: 1.1em;
+  line-height: 1.6;
+  color: #000000;
+  opacity: 0.95;
+}
+
+
+
+/* === RIGHT SIDE (Form Section) === */
+.right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  padding: 40px;
+}
+
+.form-box {
+  width: 100%;
+  max-width: 380px;
+  background: #ffffff;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+.form-box h2 {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #000000;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #333;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 18px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1em;
+  transition: 0.3s;
+}
+
+input:focus {
+  border-color: #0078ff;
+  outline: none;
+  box-shadow: 0 0 4px #0078ff80;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  background: #000000;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #0078ff;
+}
+
+.login-text {
+  text-align: center;
+  margin-top: 12px;
+  font-size: 0.95em;
+}
+
+.login-text a {
+  color: #0078ff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.login-text a:hover {
+  text-decoration: underline;
+}
+
+/* === Footer === */
+/* === Footer === */
+footer {
+  background: #111;
+  color: white;
+  padding: 50px 80px 20px 80px; /* increased padding for space */
+  text-align: center;
+  margin-top: 60px; /* adds breathing space from content above */
+  border-top: 2px solid #222;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between; /* spreads sections evenly */
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 60px; /* adds space between sections */
+  margin-bottom: 25px;
+  text-align: left;
+}
+
+/* Each column section */
+.footer-section {
+  flex: 1;
+  min-width: 230px;
+}
+
+.footer-section h3 {
+  color: #00c3ff;
+  margin-bottom: 12px;
+  font-size: 1.1em;
+}
+
+.footer-section p,
+.footer-section a,
+.footer-section span {
+  font-size: 0.95em;
+  color: white;
+  text-decoration: none;
+  line-height: 1.7;
+}
+
+/* Left side - Logo and socials */
+.footer-left {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer-logo h3 {
+  font-size: 1.4em;
+  color: white;
+}
+
+.footer-icon {
+  width: 45px;
+  height: auto;
+}
+
+.footer-social {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.social-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.social-icon {
+  width: 22px;
+  height: 22px;
+}
+
+/* Footer bottom text */
+.footer-bottom {
+  font-size: 0.9em;
+  opacity: 0.8;
+  border-top: 1px solid #333;
+  padding-top: 15px;
+  margin-top: 15px;
+  color: white;
+}
+
+
+/* === Responsive Design === */
+@media (max-width: 850px) {
+  .container {
+    flex-direction: column;
+  }
+
+  .left {
+    padding: 30px;
+  }
+
+  .logo-area h1 {
+    font-size: 2.3em;
+  }
+
+  .right {
+    padding: 20px;
+  }
+
+  .form-box {
+    box-shadow: none;
+    padding: 30px;
+  }
+}
