@@ -3,13 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thinklet | Login</title>
-  <link rel="stylesheet" href="login.css" />
+  <title>Thinklet | Register</title>
+  <link rel="stylesheet" href="regis.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
 </head>
 <body>
 
   <!-- HEADER -->
-  <header>
+  <header class="header">
     <div class="header-left">
   <a href="index.html" class="logo-link">
     <img src="logo.png" alt="Thinklet Logo" class="header-logo">
@@ -18,25 +20,25 @@
 </div>
 
     <div class="header-right">
-      <a href="register.html" class="header-btn">Register</a>
+      <a href="register.html" class="login-btn">Register</a>
     </div>
   </header>
 
-  <!-- MAIN CONTAINER -->
   <div class="container">
-
-    <!-- LEFT SECTION -->
-    <div class="left">
-      <div class="overlay">
-        <div class="logo-area">
-          <div class="logo-text">
-            <img src="logo.png" alt="Thinklet Logo" class="logo">
-            <h1>Thinklet</h1>
-          </div>
-          <p>Your journey of sharing ideas begins here. Simple, easy, inspiring.</p>
-        </div>
+  <!-- LEFT SECTION -->
+<div class="left">
+  <div class="overlay">
+    <div class="logo-area">
+      <img src="logo.png" alt="Thinklet Logo" class="logo">
+      <div class="text-content">
+        <h1>Thinklet</h1>
       </div>
     </div>
+    <div class="text-content">
+        <p>Ready to continue your story? Log in to pick up where you left off.</p>
+      </div>
+  </div>
+</div>
 
     <!-- RIGHT SECTION -->
     <div class="right">
@@ -52,52 +54,48 @@
           <button type="submit">Log In</button>
 
           <p class="login-text">
-            Don’t have an account? <a href="register.html">Register</a>
+            Don’t have an account? <a href="register.html">Register here.</a>
           </p>
         </form>
       </div>
     </div>
+    </div>
   </div>
 
-  <!-- FOOTER -->
-  <footer>
-    <div class="footer-content">
-
-      <!-- LEFT SIDE -->
-      <div class="footer-section footer-left">
-        <div class="footer-logo">
-          <img src="logo.png" alt="Thinklet Logo" class="footer-icon">
-          <h3>Thinklet</h3>
+    <footer>
+        <div class="footer-col footer-col-first">
+            <div class="footer-logo">
+                <img src="images/ThinkletInverted.png" alt="Thinklet Icon">
+            </div>
+            <div class="footer-text">
+                <div>
+                    <h4 class="footer-title">Thinklet</h4>
+                    <p class="footer-subtitle">Share ideas, Inspire Minds</p>
+                </div>
+                <div class="footer-links">
+                    <a href="#"><i class="fab fa-facebook"></i> Thinklet Official</a>
+                    <a href="#">𝕏 @thinklet</a>
+                </div>
+            </div>
         </div>
-
-        <div class="footer-social">
-          <div class="social-item">
-            <img src="facebook.png" alt="Facebook" class="social-icon">
-            <span>Thinklet Official</span>
-          </div>
-          <div class="social-item">
-            <img src="twitter.png" alt="Twitter" class="social-icon">
-            <span>Thinklet</span>
-          </div>
+        <div class="footer-col">
+            <h4 class="footer-title">Contact Us</h4>
+            <div class="footer-links">
+                <p>📧 thinklet_us@gmail.com</p>
+                <p>📞 0912 345 6789</p>
+            </div>
         </div>
-      </div>
+        <div class="footer-col">
+            <h4 class="footer-title">Data Protection</h4>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © 2025 Thinklet. All Rights Reserved.
+        </div>
+    </footer>
 
-      <!-- MIDDLE -->
-      <div class="footer-section">
-        <h3>Contact Us</h3>
-        <p>thinklet.app@gmail.com</p>
-        <p>(0912) 345 6789</p>
-      </div>
-
-      <!-- RIGHT -->
-      <div class="footer-section">
-        <h3>Data Protection</h3>
-        <p><a href="#">Privacy Policy</a></p>
-      </div>
-    </div>
-
-    <p class="footer-bottom">© 2025 Thinklet. All Rights Reserved.</p>
-  </footer>
 
 </body>
 </html>

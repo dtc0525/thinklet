@@ -36,7 +36,7 @@ body {
 }
 
 .header-left h1 {
-  font-size: 1.6em;
+  font-size: 30px;
   color: #000000;
 }
 
@@ -46,17 +46,18 @@ body {
 }
 
 .login-btn {
-  background: #E8B931;
+  background: #ffc107;
   color: rgb(0, 0, 0);
   text-decoration: none;
   padding: 10px 25px;
-  border-radius: 25px;
-  font-weight: 600;
+  border-radius: 5px;
+  border: 1.5px solid black;
+  font-weight: 500;
   transition: all 0.3s ease;
 }
 
 .login-btn:hover {
-  background: #005fcc;
+  background: #ffc107;
   transform: scale(1.05);
 }
 
@@ -78,43 +79,35 @@ body {
   justify-content: center;
   text-align: left;
   padding: 50px;
-  color: white;
+  color: #f9fbfd;
 }
 
 /* Optional dark overlay for better text contrast */
 
 .logo-area {
-  position: relative;
-  z-index: 2;
-  max-width: 400px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.logo-text {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  margin-bottom: 15px;
+  display: flex;               
+  align-items: center;          
+  gap: 15px;                    
 }
 
 .logo {
-  width: 80px;
+  width: 100px;                  /* adjust size as needed */
   height: auto;
 }
 
-.logo-text h1 {
-  font-size: 2.5em;
-  font-weight: 700;
-  color: #000000; /* white text over image */
+.text-content h1 {
+  margin: 0;
+  font-size: 70px;
+  color: black;
+  font-weight: 750;
 }
 
-.logo-area p {
-  font-size: 1.1em;
-  line-height: 1.6;
-  color: #000000;
-  opacity: 0.95;
+.text-content p {
+  margin-top: 10px;
+  margin-left: 10px;
+  color: #000;
+  font-size: 20px;
+  font-weight: 500;
 }
 
 .logo-link {
@@ -146,7 +139,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: white;
+  background: #f9fbfd;
   padding: 40px;
 }
 
@@ -157,6 +150,7 @@ body {
   padding: 40px;
   border-radius: 12px;
   box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+  margin-top: 75px;
 }
 
 .form-box h2 {
@@ -221,99 +215,116 @@ button:hover {
   text-decoration: underline;
 }
 
-/* === Footer === */
-/* === Footer === */
+/* ===== FOOTER ===== */
 footer {
-  background: #111;
-  color: white;
-  padding: 50px 80px 20px 80px; /* increased padding for space */
-  text-align: center;
-  margin-top: 60px; /* adds breathing space from content above */
-  border-top: 2px solid #222;
-  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
+    background-color: #1D1B20;
+    color: white;
+    padding: 15px;
+    padding-top: 30px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 40px;
 }
 
-.footer-content {
-  display: flex;
-  justify-content: space-between; /* spreads sections evenly */
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 60px; /* adds space between sections */
-  margin-bottom: 25px;
-  text-align: left;
+.footer-col {
+    display: flex;
+    flex-direction: column;
 }
 
-/* Each column section */
-.footer-section {
-  flex: 1;
-  min-width: 230px;
+.footer-title {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 23px;
 }
 
-.footer-section h3 {
-  color: #00c3ff;
-  margin-bottom: 12px;
-  font-size: 1.1em;
+.footer-col-first {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 15px;
 }
 
-.footer-section p,
-.footer-section a,
-.footer-section span {
-  font-size: 0.95em;
-  color: white;
-  text-decoration: none;
-  line-height: 1.7;
+.footer-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
 }
 
-/* Left side - Logo and socials */
-.footer-left {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.footer-text > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 15px;
+}
+
+.footer-col-first .footer-title {
+    margin-bottom: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
 }
 
 .footer-logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+    width: 50px;        
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
 }
 
-.footer-logo h3 {
-  font-size: 1.4em;
-  color: white;
+.footer-logo {
+    width: 50px;        
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.footer-icon {
-  width: 45px;
-  height: auto;
+.footer-logo img {
+    width: 100%;
+    height: auto;       
+    object-fit: contain;
 }
 
-.footer-social {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 10px;
+
+.footer-subtitle {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 15px;
 }
 
-.social-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
-.social-icon {
-  width: 22px;
-  height: 22px;
+.footer-links a,
+.footer-links p {
+    font-size: 14px;
+    color: #ccc;
+    text-decoration: none;
+    cursor: pointer;
 }
 
-/* Footer bottom text */
+.footer-links a:hover {
+    color: #ffc107;
+}
+
 .footer-bottom {
-  font-size: 0.9em;
-  opacity: 0.8;
-  border-top: 1px solid #333;
-  padding-top: 15px;
-  margin-top: 15px;
-  color: white;
+    grid-column: 1 / -1;
+    border-top: 1px solid #444;
+    padding-top: 20px;
+    margin-top: 20px;
+    text-align: center;
+    font-size: 12px;
+    color: #888;
 }
+
 
 
 /* === Responsive Design === */
