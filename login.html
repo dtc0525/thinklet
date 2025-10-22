@@ -6,7 +6,7 @@
   <title>Thinklet | Register</title>
   <link rel="stylesheet" href="regis.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
+  <link rel="icon" type="image/x-icon" href="/images/Thinklet.png">
 </head>
 <body>
 
@@ -96,6 +96,25 @@
         </div>
     </footer>
 
+    <!-- LOGIN VALIDATION SCRIPT -->
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      const savedEmail = localStorage.getItem("email");
+      const savedPassword = localStorage.getItem("password");
+
+      if (email === savedEmail && password === savedPassword) {
+        alert("Login successful!");
+        window.location.href = "profile.html";
+      } else {
+        alert("Invalid email or password. Please try again.");
+      }
+    });
+  </script>
 
 </body>
 </html>
