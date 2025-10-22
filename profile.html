@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - Thinklet</title>
+  <link rel="stylesheet" href="profile.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <div class="navbar">
+    <div class="nav-left">
+      <img src="logo.png" alt="Logo" class="logo">
+      <h1>Thinklet</h1>
+    </div>
+    <div class="nav-right">
+      <a href="index.html">Home</a>
+      <a href="#" class="active">Profile</a>
+      <a href="login.html">Logout</a>
+    </div>
+  </div>
+
+  <!-- Profile Header -->
+  <div class="profile-header">
+    <div class="cover" id="cover"></div>
+    <div class="profile-info">
+      <img src="default-profile.png" alt="Profile Picture" class="profile-pic" id="profilePic">
+      <div class="profile-details">
+        <h2 id="displayName">Your Name</h2>
+        <p class="username" id="displayUsername">@username</p>
+        <p class="bio" id="displayBio">This is your bio. You can edit it anytime.</p>
+      </div>
+      <button class="edit-btn" id="editProfileBtn">Edit Profile</button>
+    </div>
+  </div>
+
+  <!-- Edit Profile Popup -->
+  <div class="popup" id="editPopup">
+    <div class="popup-content">
+      <h3>Edit Profile</h3>
+      <input type="text" id="nameInput" placeholder="Enter your name">
+      <input type="text" id="usernameInput" placeholder="Enter username">
+      <textarea id="bioInput" placeholder="Write your bio"></textarea>
+      <label for="coverColor">Cover Color:</label>
+      <input type="color" id="coverColor">
+      <input type="file" id="profileImageInput" accept="image/*">
+      <button id="saveProfileBtn">Save</button>
+      <button id="closePopupBtn">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Write Post -->
+  <div class="write-post">
+    <textarea id="postText" placeholder="What's on your mind?"></textarea>
+    <div class="post-actions">
+      <label for="imageUpload">
+        <img src="upload.png" alt="Upload" class="upload-icon">
+      </label>
+      <input type="file" id="imageUpload" accept="image/*">
+      <button class="post-btn" id="submitPost">Post</button>
+    </div>
+    <div class="image-preview" id="imagePreview"></div>
+  </div>
+
+  <!-- Posts Section -->
+  <div class="user-posts" id="postsContainer"></div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-content">
+
+      <!-- LEFT SIDE -->
+      <div class="footer-section footer-left">
+        <div class="footer-logo">
+          <img src="logo.png" alt="Thinklet Logo" class="footer-icon">
+          <h3>Thinklet</h3>
+        </div>
+
+        <div class="footer-social">
+          <div class="social-item">
+            <img src="facebook.png" alt="Facebook" class="social-icon">
+            <span>Thinklet Official</span>
+          </div>
+          <div class="social-item">
+            <img src="twitter.png" alt="Twitter" class="social-icon">
+            <span>Thinklet</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MIDDLE -->
+      <div class="footer-section">
+        <h3>Contact Us</h3>
+        <p>thinklet.app@gmail.com</p>
+        <p>(0912) 345 6789</p>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="footer-section">
+        <h3>Data Protection</h3>
+        <p><a href="#">Privacy Policy</a></p>
+      </div>
+    </div>
+
+    <p class="footer-bottom">© 2025 Thinklet. All Rights Reserved.</p>
+  </footer>
+
+  <!-- Script -->
+  <script>
+    // --- Load profile data ---
+    document.addEventListener("DOMContentLoaded", () => {
+      const name = localStorage.getItem("name") || "Your Name";
+      const username = localStorage.getItem("username") || "@username";
+      const bio = localStorage.getItem("bio") || "This is your bio. You can edit it anytime.";
+      const coverColor = localStorage.getItem("coverColor") || "#f7c943";
+      const profilePic = localStorage.getItem("profilePic");
+
+      document.getElementById("displayName").textContent = name;
+      document.getElementById("displayUsername").textContent = username;
+      document.getElementById("displayBio").textContent = bio;
+      document.getElementById("cover").style.background = coverColor;
+
+      if (profilePic) document.getElementById("profilePic").src = profilePic;
+
+      loadPosts();
+    });
+
+    // --- Edit profile popup ---
+    const editPopup = document.getElementById("editPopup");
+    document.getElementById("editProfileBtn").onclick = () => editPopup.style.display = "flex";
+    document.getElementById("closePopupBtn").onclick = () => editPopup.style.display = "none";
+
+    document.getElementById("saveProfileBtn").onclick = () => {
+      const name = document.getElementById("nameInput").value;
+      const username = document.getElementById("usernameInput").value;
+      const bio = document.getElementById("bioInput").value;
+      const coverColor = document.getElementById("coverColor").value;
+      const imageFile = document.getElementById("profileImageInput").files[0];
+
+      if (name) localStorage.setItem("name", name);
+      if (username) localStorage.setItem("username", "@" + username);
+      if (bio) localStorage.setItem("bio", bio);
+      if (coverColor) {
+        localStorage.setItem("coverColor", coverColor);
+        document.getElementById("cover").style.background = coverColor;
+      }
+
+      if (imageFile) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          localStorage.setItem("profilePic", e.target.result);
+          document.getElementById("profilePic").src = e.target.result;
+        };
+        reader.readAsDataURL(imageFile);
+      }
+
+      document.getElementById("displayName").textContent = name || localStorage.getItem("name");
+      document.getElementById("displayUsername").textContent = username ? "@" + username : localStorage.getItem("username");
+      document.getElementById("displayBio").textContent = bio || localStorage.getItem("bio");
+
+      editPopup.style.display = "none";
+    };
+
+    // --- Post with image ---
+    const imageUpload = document.getElementById("imageUpload");
+    const imagePreview = document.getElementById("imagePreview");
+    let uploadedImage = "";
+
+    imageUpload.addEventListener("change", function() {
+      const file = this.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          uploadedImage = e.target.result;
+          imagePreview.innerHTML = `<img src="${uploadedImage}" alt="Preview">`;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    document.getElementById("submitPost").addEventListener("click", () => {
+      const text = document.getElementById("postText").value.trim();
+      if (!text && !uploadedImage) return alert("Write something or upload an image!");
+
+      const posts = JSON.parse(localStorage.getItem("posts")) || [];
+      posts.unshift({
+        text,
+        image: uploadedImage,
+        likes: 0,
+        comments: []
+      });
+
+      localStorage.setItem("posts", JSON.stringify(posts));
+      document.getElementById("postText").value = "";
+      imagePreview.innerHTML = "";
+      uploadedImage = "";
+      loadPosts();
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+  const name = localStorage.getItem("name") || localStorage.getItem("username") || "Your Name";
+  const username = localStorage.getItem("username") ? "@" + localStorage.getItem("username") : "@username";
+  const email = localStorage.getItem("email") || "yourname@example.com";
+  const bio = localStorage.getItem("bio") || "Welcome to Thinklet! You can edit your bio anytime.";
+  const coverColor = localStorage.getItem("coverColor") || "#f7c943";
+  const profilePic = localStorage.getItem("profilePic");
+
+  document.getElementById("displayName").textContent = name;
+  document.getElementById("displayUsername").textContent = username;
+  document.getElementById("displayBio").textContent = bio;
+  document.getElementById("cover").style.background = coverColor;
+
+  if (profilePic) document.getElementById("profilePic").src = profilePic;
+
+  loadPosts();
+});
+
+
+    // --- Load posts ---
+    function loadPosts() {
+      const container = document.getElementById("postsContainer");
+      container.innerHTML = "";
+      const posts = JSON.parse(localStorage.getItem("posts")) || [];
+
+      posts.forEach((post, index) => {
+        const postEl = document.createElement("div");
+        postEl.classList.add("post");
+        postEl.innerHTML = `
+          <div class="post-header">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img src="${localStorage.getItem("profilePic") || "default-profile.png"}">
+              <div>
+                <h4>${localStorage.getItem("name") || "User"}</h4>
+                <span class="time">Just now</span>
+              </div>
+            </div>
+            <button class="menu-btn">⋮</button>
+          </div>
+          <div class="post-text">${post.text}</div>
+          ${post.image ? `<div class="post-image"><img src="${post.image}"></div>` : ""}
+          <div class="like-comment">
+            <button onclick="likePost(${index})">❤️ ${post.likes}</button>
+            <button onclick="toggleComments(${index})">💬 ${post.comments.length}</button>
+          </div>
+          <div class="comments" id="comments-${index}" style="display:none;">
+            ${post.comments.map(c => `<div class='comment'>${c}</div>`).join("")}
+            <input type="text" placeholder="Write a comment..." onkeypress="addComment(event, ${index})">
+          </div>
+        `;
+        container.appendChild(postEl);
+      });
+    }
+
+    // --- Like post ---
+    function likePost(i) {
+      const posts = JSON.parse(localStorage.getItem("posts"));
+      posts[i].likes++;
+      localStorage.setItem("posts", JSON.stringify(posts));
+      loadPosts();
+    }
+
+    // --- Toggle comments ---
+    function toggleComments(i) {
+      const el = document.getElementById(`comments-${i}`);
+      el.style.display = el.style.display === "none" ? "block" : "none";
+    }
+
+    // --- Add comment ---
+    function addComment(e, i) {
+      if (e.key === "Enter") {
+        const comment = e.target.value.trim();
+        if (!comment) return;
+        const posts = JSON.parse(localStorage.getItem("posts"));
+        posts[i].comments.push(comment);
+        localStorage.setItem("posts", JSON.stringify(posts));
+        e.target.value = "";
+        loadPosts();
+      }
+    }
+  </script>
+</body>
+</html>
