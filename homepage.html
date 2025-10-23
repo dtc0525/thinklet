@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Thinklet — Homepage</title>
+  <link rel="stylesheet" href="homepage.css">
+</head>
+<body>
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <div class="brand-badge"></div>
+        <div class="brand-text">Thinklet</div>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <input id="searchInput" type="search" placeholder="Search posts, people, categories..." />
+    </div>
+
+    <div class="topbar-right">
+      <button id="profileBtn" class="profile-btn">Your Profile</button>
+    </div>
+  </header>
+
+  <!-- LAYOUT -->
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="section-title">Menu</div>
+        <nav class="menu-list">
+          <a href="#" class="menu-item active">Home</a>
+          <a href="#" class="menu-item">Write</a>
+          <a href="profile.html" class="menu-item">Profile</a>
+          <a href="#" class="menu-item">Notifications</a>
+          <a href="login.html" class="menu-item">Log out</a>
+        </nav>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-title">Categories</div>
+        <nav id="categoryMenu" class="category-list">
+          <button class="category-btn active" data-category="All">Latest</button>
+          <button class="category-btn" data-category="Travel">Travel</button>
+          <button class="category-btn" data-category="Food & Recipes">Food & Recipes</button>
+          <button class="category-btn" data-category="Health & Wellness">Health & Wellness</button>
+          <button class="category-btn" data-category="Study & Tips">Study & Tips</button>
+          <button class="category-btn" data-category="Entertainment">Entertainment</button>
+          <button class="category-btn" data-category="Events">Events</button>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+      <!-- WRITE POST -->
+      <section class="write-post">
+        <h2 class="write-title">Write Post</h2>
+
+        <form id="postForm" class="post-form">
+          <textarea id="postText" rows="4" placeholder="What's on your mind?" required></textarea>
+
+          <div class="category-label">Add Category (Optional)</div>
+          <div class="category-buttons">
+            <button type="button" class="cat-btn">Lifestyle</button>
+            <button type="button" class="cat-btn">Travel</button>
+            <button type="button" class="cat-btn">Food & Recipes</button>
+            <button type="button" class="cat-btn">Health & Wellness</button>
+            <button type="button" class="cat-btn">Study Tips</button>
+            <button type="button" class="cat-btn">Entertainment</button>
+            <button type="button" class="cat-btn">Events</button>
+            <button type="button" class="cat-btn">Other</button>
+          </div>
+
+          <div class="image-upload">
+            <label for="postImage" class="upload-btn">
+              <span class="icon">🖼️</span> Add Images
+            </label>
+            <input id="postImage" type="file" accept="image/*" multiple hidden>
+            <p class="limit-text">Limit is 4 pictures per post.</p>
+          </div>
+
+          <button id="postSubmit" type="submit" class="post-btn">Post</button>
+        </form>
+      </section>
+
+      <!-- POSTS -->
+      <section id="postsContainer" class="posts"></section>
+    </main>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-content">
+
+      <!-- LEFT SIDE -->
+      <div class="footer-section footer-left">
+        <div class="footer-logo">
+          <img src="logo.png" alt="Thinklet Logo" class="footer-icon">
+          <h3>Thinklet</h3>
+        </div>
+
+        <div class="footer-social">
+          <div class="social-item">
+            <img src="facebook.png" alt="Facebook" class="social-icon">
+            <span>Thinklet Official</span>
+          </div>
+          <div class="social-item">
+            <img src="twitter.png" alt="Twitter" class="social-icon">
+            <span>Thinklet</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MIDDLE -->
+      <div class="footer-section">
+        <h3>Contact Us</h3>
+        <p>thinklet.app@gmail.com</p>
+        <p>(0912) 345 6789</p>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="footer-section">
+        <h3>Data Protection</h3>
+        <p><a href="#">Privacy Policy</a></p>
+      </div>
+    </div>
+
+    <p class="footer-bottom">© 2025 Thinklet. All Rights Reserved.</p>
+  </footer>
+
+
+  <script src="homepage.js"></script>
+</body>
+</html>
