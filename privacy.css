@@ -1,0 +1,324 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f5f5f5;
+    color: #333;
+}
+
+/* ===== HEADER ===== */
+header {
+    background-color: #e8e8e8;
+    padding: 15px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.logo-icon {
+    width: 50px;        
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.logo-icon img {
+    width: 100%;
+    height: auto;       
+    object-fit: contain;
+}
+
+.nav-right a {
+  margin-left: 20px;
+  text-decoration: none;
+  color: #333;
+  font-weight: 500;
+  transition: 0.3s;
+}
+
+/* ===== FEATURE SECTION ===== */
+.feature-section {
+    padding: 30px 0px; 
+    text-align: center;
+    position: relative; 
+    overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%; /* Only cover 80% of the section, stopping before footer */
+  opacity: 0.5;
+  z-index: -1;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+}
+
+.section-title {
+    font-size: 40px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+/* ===== FEATURES GRID ===== */
+.features-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    align-items: stretch;
+    margin-bottom: 60px;
+}
+
+/* ===== HORIZONTAL CARDS ===== */
+.feature-card.horizontal {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    width: 100%;
+    max-width: 1100px;
+    padding: 12px 20px;
+    background: transparent;
+}
+
+.feature-card.reverse {
+    flex-direction: row-reverse;
+    margin-left: auto;
+}
+
+/* Info container holds title and description stacked */
+.feature-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: flex-start;
+    flex: 1;
+}
+
+.feature-card.reverse .feature-info {
+    align-items: flex-end;
+}
+
+/* Title yellow box */
+.title-box {
+    background-color: #ffc107;
+    padding: 16px 26px;
+    border: 1px solid black; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 250px;
+    position: relative;
+    left: 400px;
+    z-index: 2;
+}
+
+.feature-card.reverse .title-box {
+    left: -400px;
+}
+
+.feature-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #000;
+    text-align: center;
+}
+
+/* Description grey box */
+.desc-box {
+    background-color: #e9e9e9;
+    padding: 16px 26px;
+    border-radius: 0 0 4px 4px;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 600px;
+    z-index: 1;
+}
+
+.desc-box p {
+    margin: 0;
+    color: #444;
+    line-height: 1.6;
+    font-size: 15px;
+    text-align: center;
+}
+
+/* Responsive: on small screens stack into column (image, then title, then desc) */
+@media (max-width: 880px) {
+  .feature-card.horizontal {
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    margin-left: 0;
+  }
+  .feature-info {
+    flex-direction: column;
+    width: 100%;
+    align-items: center;
+  }
+  .title-box, .desc-box {
+    min-width: auto;
+    width: 90%;
+    text-align: center;
+  }
+  .desc-box p { text-align: center; }
+  .feature-image img { width: 240px; }
+}
+
+/* ===== FOOTER ===== */
+footer {
+    background-color: #1D1B20;
+    color: white;
+    padding: 15px;
+    padding-top: 30px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 40px;
+}
+
+.footer-col {
+    display: flex;
+    flex-direction: column;
+}
+
+.footer-title {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 23px;
+}
+
+.footer-col-first {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.footer-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.footer-text > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 15px;
+}
+
+.footer-col-first .footer-title {
+    margin-bottom: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+}
+
+.footer-logo {
+    width: 50px;        
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.footer-logo {
+    width: 50px;        
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.footer-logo img {
+    width: 100%;
+    height: auto;       
+    object-fit: contain;
+}
+
+
+.footer-subtitle {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 15px;
+}
+
+.footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.footer-links a,
+.footer-links p {
+    font-size: 14px;
+    color: #ccc;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.footer-links a:hover {
+    color: #ffc107;
+}
+
+.footer-bottom {
+    grid-column: 1 / -1;
+    border-top: 1px solid #444;
+    padding-top: 20px;
+    margin-top: 20px;
+    text-align: center;
+    font-size: 12px;
+    color: #888;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .hero {
+        flex-direction: column;
+    }
+
+    .features-grid,
+    .interact-section {
+        grid-template-columns: 1fr;
+    }
+
+    footer {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+    }
+
+    header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .hero-image {
+        width: 100%;
+    }
+}
