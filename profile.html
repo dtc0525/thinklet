@@ -11,34 +11,75 @@
 <body>
   <!-- Navbar -->
 
-    <header>
-        <div class="logo">
-            <div class="logo-icon">
-                <img src="images/Thinklet.png" alt="Thinklet Icon">
-            </div>
-            <span>Thinklet</span>
+   <header>
+    <div class="logo">
+        <div class="logo-icon">
+            <img src="images/Thinklet.png" alt="Thinklet Icon">
         </div>
-    <div class="nav-right">
-      <a href="homepage.html">Home</a>
-      <a href="#" class="active">Profile</a>
-      <a href="login.html">Logout</a>
+        <span>Thinklet</span>
     </div>
-    </header>
+    <div class="search-container">
+        <input type="search" placeholder="Search posts, people, categories..." class="search-input">
+    </div>
+    <div class="nav-right">
+        <a href="homepage.html">Home</a>
+        <a href="#" class="active">Profile</a>
+        <a href="login.html">Logout</a>
+    </div>
+</header>
 
   <!-- Profile Header -->
   <div class="profile-header">
     <div class="cover" id="cover"></div>
-    <div class="profile-info">
-      <img src="default-profile.png" alt="Profile Picture" class="profile-pic" id="profilePic">
-      <div class="profile-details">
-        <h2 id="displayName">Your Name</h2>
-        <p class="username" id="displayUsername">@username</p>
-        <p class="bio" id="displayBio">This is your bio. You can edit it anytime.</p>
+ <div class="profile-info">
+  <img src="default-profile.png" alt="Profile Picture" class="profile-pic" id="profilePic">
+  <div class="profile-details">
+    <h2 id="displayName">Your Name</h2>
+    <div class="profile-meta">
+      <p class="username" id="displayUsername">@username</p>
+      <div class="followers-info">
+        <span id="followersCount">0</span> followers
       </div>
-      <button class="edit-btn" id="editProfileBtn">Edit Profile</button>
     </div>
+    <p class="bio" id="displayBio">This is your bio. You can edit it anytime.</p>
+  </div>
+  <div class="profile-actions">
+    <button class="edit-btn" id="editProfileBtn">Edit Profile</button>
+    <button class="follow-btn" id="followBtn">Follow</button>
+  </div>
+</div>
   </div>
 
+<div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="section-title">Menu</div>
+        <nav class="menu-list">
+          <a href="homepage.html" class="menu-item">Home</a>
+          <a href="#" class="menu-item">Write</a>
+          <a href="#" class="menu-item active">Profile</a>
+          <a href="#" class="menu-item">Notifications</a>
+          <a href="login.html" class="menu-item">Log out</a>
+        </nav>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-title">Categories</div>
+        <nav id="categoryMenu" class="category-list">
+          <button class="category-btn active" data-category="All">Latest</button>
+          <button class="category-btn" data-category="Travel">Travel</button>
+          <button class="category-btn" data-category="Food & Recipes">Food & Recipes</button>
+          <button class="category-btn" data-category="Health & Wellness">Health & Wellness</button>
+          <button class="category-btn" data-category="Study & Tips">Study & Tips</button>
+          <button class="category-btn" data-category="Entertainment">Entertainment</button>
+          <button class="category-btn" data-category="Events">Events</button>
+        </nav>
+      </div>
+    </aside>
+
+
+<main class="main">
   <!-- Edit Profile Popup -->
   <div class="popup" id="editPopup">
     <div class="popup-content">
@@ -54,21 +95,33 @@
     </div>
   </div>
 
-  <!-- Write Post -->
-  <div class="write-post">
-    <textarea id="postText" placeholder="What's on your mind?"></textarea>
-    <div class="post-actions">
-      <label for="imageUpload">
-        <img src="images/upload.png" alt="Upload" class="upload-icon">
-      </label>
-      <input type="file" id="imageUpload" accept="image/*">
-      <button class="post-btn" id="submitPost">Post</button>
-    </div>
-    <div class="image-preview" id="imagePreview"></div>
+<div class="write-post">
+  <textarea id="postText" placeholder="What's on your mind?"></textarea>
+  
+  <!-- Add this new category section -->
+  <div class="category-label">Add Category (Optional)</div>
+  <div class="category-buttons">
+    <button type="button" class="cat-btn">Lifestyle</button>
+    <button type="button" class="cat-btn">Travel</button>
+    <button type="button" class="cat-btn">Food & Recipes</button>
+    <button type="button" class="cat-btn">Health & Wellness</button>
+    <button type="button" class="cat-btn">Study Tips</button>
+    <button type="button" class="cat-btn">Entertainment</button>
+    <button type="button" class="cat-btn">Events</button>
+    <button type="button" class="cat-btn">Other</button>
   </div>
+  
+  <div class="post-actions">
+    <label for="imageUpload">
+      <img src="images/upload.png" alt="Upload" class="upload-icon">
+    </label>
+    <input type="file" id="imageUpload" accept="image/*">
+    <button class="post-btn" id="submitPost">Post</button>
+  </div>
+  <div class="image-preview" id="imagePreview"></div>
+</div>
 
-  <!-- Posts Section -->
-  <div class="user-posts" id="postsContainer"></div>
+<div id="postsContainer" class="user-posts"></div>
 
     <footer>
         <div class="footer-col footer-col-first">
@@ -104,10 +157,11 @@
         </div>
     </footer>
 
-
+</main>
  <script>
  // --- Load profile data ---
-  document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener('DOMContentLoaded', () => {
+    // Load profile data
     const name = localStorage.getItem("name") || "Your Name";
     const username = localStorage.getItem("username") || "@username";
     const bio = localStorage.getItem("bio") || "This is your bio. You can edit it anytime.";
@@ -120,9 +174,22 @@
     document.getElementById("cover").style.background = coverColor;
 
     if (profilePic) document.getElementById("profilePic").src = profilePic;
+    
+    // Add category filter functionality
+    document.querySelectorAll('.category-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            // Remove active class from all buttons
+            document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+            // Add active class to clicked button
+            btn.classList.add('active');
+            // Load filtered posts
+            loadPosts();
+        });
+    });
 
+    // Initial load of posts
     loadPosts();
-  });
+});
 
   // --- Edit profile popup ---
   const editPopup = document.getElementById("editPopup");
@@ -176,65 +243,8 @@
       reader.readAsDataURL(file);
     }
   });
-
-  document.getElementById("submitPost").addEventListener("click", () => {
-    const text = document.getElementById("postText").value.trim();
-    if (!text && !uploadedImage) return alert("Write something or upload an image!");
-
-    const posts = JSON.parse(localStorage.getItem("posts")) || [];
-    posts.unshift({
-      text,
-      image: uploadedImage,
-      likes: 0,
-      comments: []
-    });
-
-    localStorage.setItem("posts", JSON.stringify(posts));
-    document.getElementById("postText").value = "";
-    imagePreview.innerHTML = "";
-    uploadedImage = "";
-    loadPosts();
-  });
-
-  // --- Load posts ---
-  function loadPosts() {
-    const container = document.getElementById("postsContainer");
-    container.innerHTML = "";
-    const posts = JSON.parse(localStorage.getItem("posts")) || [];
-
-    posts.forEach((post, index) => {
-      const postEl = document.createElement("div");
-      postEl.classList.add("post");
-      postEl.innerHTML = `
-        <div class="post-header">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <img src="${localStorage.getItem("profilePic") || "default-profile.png"}">
-            <div>
-              <h4>${localStorage.getItem("name") || "User"}</h4>
-              <span class="time">Just now</span>
-            </div>
-          </div>
-          <div class="menu">
-            <button class="menu-btn" onclick="toggleMenu(${index})">⋮</button>
-            <div class="menu-options" id="menu-${index}" style="display:none;">
-              <button onclick="deletePost(${index})">🗑 Delete</button>
-            </div>
-          </div>
-        </div>
-        <div class="post-text">${post.text}</div>
-        ${post.image ? `<div class="post-image"><img src="${post.image}"></div>` : ""}
-        <div class="like-comment">
-          <button onclick="likePost(${index})">❤️ ${post.likes}</button>
-          <button onclick="toggleComments(${index})">💬 ${post.comments.length}</button>
-        </div>
-        <div class="comments" id="comments-${index}" style="display:none;">
-          ${post.comments.map(c => `<div class='comment'>${c}</div>`).join("")}
-          <input type="text" placeholder="Write a comment..." onkeypress="addComment(event, ${index})">
-        </div>
-      `;
-      container.appendChild(postEl);
-    });
-  }
+let selectedCategory = "Latest";
+  
 
   // --- Toggle post menu (3 dots) ---
   function toggleMenu(i) {
@@ -277,6 +287,160 @@
       loadPosts();
     }
   }
+
+document.addEventListener("DOMContentLoaded", () => {
+  // ... existing code ...
+
+  // Initialize followers count
+  const followersCount = localStorage.getItem("followersCount") || 0;
+  document.getElementById("followersCount").textContent = followersCount;
+
+  // Handle follow button
+  const followBtn = document.getElementById("followBtn");
+  const isFollowing = localStorage.getItem("isFollowing") === "true";
+  
+  updateFollowButton(isFollowing);
+
+  followBtn.addEventListener("click", () => {
+    const currentlyFollowing = followBtn.classList.contains("following");
+    const currentCount = parseInt(document.getElementById("followersCount").textContent);
+    
+    if (currentlyFollowing) {
+      document.getElementById("followersCount").textContent = currentCount - 1;
+      localStorage.setItem("followersCount", currentCount - 1);
+    } else {
+      document.getElementById("followersCount").textContent = currentCount + 1;
+      localStorage.setItem("followersCount", currentCount + 1);
+    }
+    
+    localStorage.setItem("isFollowing", !currentlyFollowing);
+    updateFollowButton(!currentlyFollowing);
+  });
+});
+
+function updateFollowButton(isFollowing) {
+  const followBtn = document.getElementById("followBtn");
+  if (isFollowing) {
+    followBtn.classList.add("following");
+    followBtn.textContent = "Following";
+  } else {
+    followBtn.classList.remove("following");
+    followBtn.textContent = "Follow";
+  }
+}
+document.querySelectorAll('.cat-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedCategory = btn.textContent.trim();
+  });
+});
+
+document.getElementById("submitPost").addEventListener("click", () => {
+  const text = document.getElementById("postText").value.trim();
+  if (!text && !uploadedImage) return alert("Write something or upload an image!");
+
+  const posts = JSON.parse(localStorage.getItem("posts")) || [];
+  posts.unshift({
+    text,
+    image: uploadedImage,
+    category: selectedCategory,
+    likes: 0,
+    comments: [],
+    timestamp: new Date().toISOString()
+  });
+
+  localStorage.setItem("posts", JSON.stringify(posts));
+  
+  // Reset form
+  document.getElementById("postText").value = "";
+  imagePreview.innerHTML = "";
+  uploadedImage = "";
+  
+  // Reset category selection
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  selectedCategory = "Latest";
+  
+  // Load posts immediately
+  loadPosts();
+});
+
+function loadPosts() {
+  const container = document.getElementById("postsContainer");
+  if (!container) return;
+  
+  container.innerHTML = "";
+  const posts = JSON.parse(localStorage.getItem("posts")) || [];
+  const selectedCategory = document.querySelector('.category-btn.active').textContent.trim();
+
+  // Filter posts based on selected category
+  const filteredPosts = selectedCategory === "Latest" 
+    ? posts 
+    : posts.filter(post => post.category === selectedCategory);
+
+  filteredPosts.forEach((post, index) => {
+    const postEl = document.createElement("div");
+    postEl.classList.add("post");
+    
+    const timeString = post.timestamp ? getTimeAgo(new Date(post.timestamp)) : "Just now";
+    
+    postEl.innerHTML = `
+      <div class="post-header">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <img src="${localStorage.getItem("profilePic") || "default-profile.png"}" alt="Profile">
+          <div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <h4>${localStorage.getItem("name") || "User"}</h4>
+              ${post.category ? `<span class="post-category">${post.category}</span>` : ""}
+            </div>
+            <span class="time">${timeString}</span>
+          </div>
+        </div>
+        <div class="menu">
+          <button class="menu-btn" onclick="toggleMenu(${index})">⋮</button>
+          <div class="menu-options" id="menu-${index}" style="display:none;">
+            <button onclick="deletePost(${index})">🗑 Delete</button>
+          </div>
+        </div>
+      </div>
+      <div class="post-text">${post.text}</div>
+      ${post.image ? `<div class="post-image"><img src="${post.image}" alt="Post image"></div>` : ""}
+      <div class="like-comment">
+        <button onclick="likePost(${index})">❤️ ${post.likes || 0}</button>
+        <button onclick="toggleComments(${index})">💬 ${post.comments?.length || 0}</button>
+      </div>
+      <div class="comments" id="comments-${index}" style="display:none;">
+        ${post.comments?.map(c => `<div class='comment'>${c}</div>`).join("") || ""}
+        <input type="text" placeholder="Write a comment..." onkeypress="addComment(event, ${index})">
+      </div>
+    `;
+    container.appendChild(postEl);
+  });
+}
+
+
+function getTimeAgo(date) {
+  const seconds = Math.floor((new Date() - date) / 1000);
+  
+  let interval = seconds / 31536000;
+  if (interval > 1) return Math.floor(interval) + " years ago";
+  
+  interval = seconds / 2592000;
+  if (interval > 1) return Math.floor(interval) + " months ago";
+  
+  interval = seconds / 86400;
+  if (interval > 1) return Math.floor(interval) + " days ago";
+  
+  interval = seconds / 3600;
+  if (interval > 1) return Math.floor(interval) + " hours ago";
+  
+  interval = seconds / 60;
+  if (interval > 1) return Math.floor(interval) + " minutes ago";
+  
+  return "Just now";
+}
+
+
 </script>
 
 </body>

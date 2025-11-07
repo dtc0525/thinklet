@@ -1,0 +1,24 @@
+.wire-post {
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 20px;
+  background: #ffffff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.wire-post-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.wire-post-content {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.wire-post-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+}
