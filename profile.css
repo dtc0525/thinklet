@@ -648,6 +648,19 @@ footer {
     display: inline-block;
 }
 
+/* account switcher */
+.account-switcher{
+  width:100%;
+  padding:8px 10px;
+  border-radius:8px;
+  border:1px solid rgba(0,0,0,0.12);
+  background:#fff;
+  font-weight:600;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+
 @media (max-width: 768px) {
     /* Remove the column layout for desktop */
     .layout {
@@ -677,3 +690,4 @@ footer {
         flex: 1;
         padding: 0;
     }
+}
