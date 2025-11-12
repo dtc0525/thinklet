@@ -455,47 +455,228 @@ header {
   color: #e74c3c;
 }
 
-/* Edit Profile Popup */
-.popup {
+.edit-profile-modal {
+  display: none; /* hidden by default */
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0,0,0,0.4);
-  display: none;
+  background: rgba(0,0,0,0.6);
   justify-content: center;
   align-items: center;
+  z-index: 1000;
 }
 
-.popup-content {
-  background: #fff;
+.modal-content {
+  background: white;
+  border-radius: 10px;
   padding: 20px;
-  border-radius: 8px;
-  width: 300px;
-  text-align: center;
+  width: 90%;
+  max-width: 400px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.3);
+  animation: fadeIn 0.3s ease;
 }
 
-.popup-content input, .popup-content textarea {
-  width: 100%;
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.header {
+  background-color: #d6a925;
+  height: 120px;
+  position: relative;
+}
+
+.profile-pic-container {
+position: absolute;
+  bottom: -100px; /* <--- NEW VALUE: Pushes the container down more */
+  left: 20px; 
+  
+  /* Ensure these other styles are correct to keep the shape and position */
+  transform: none; 
+
+}
+
+.profile-pic-container img {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 4px solid white;
+  object-fit: cover;
+  display: block;
+}
+
+.upload-icon {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background-color: white;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  text-align: center;
+  line-height: 24px;
+  font-weight: bold;
+  cursor: pointer;
+  border: 1px solid #ccc;
+}
+
+.form {
+  padding: 60px 20px 20px;
+}
+
+.form label {
+  display: block;
   margin-top: 10px;
+  font-weight: bold;
+  font-size: 0.9em;
+}
+
+.form input[type="text"],
+.form textarea,
+.form input[type="color"] {
+  width: 100%;
   padding: 8px;
+  margin-top: 5px;
   border: 1px solid #ccc;
   border-radius: 6px;
+  font-size: 14px;
+  box-sizing: border-box;
 }
 
-.popup-content button {
-  background: #f7c943;
+textarea {
+  resize: none;
+}
+
+.buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+.save, .cancel {
+  padding: 8px 15px;
   border: none;
-  padding: 8px 14px;
   border-radius: 6px;
+  font-weight: bold;
   cursor: pointer;
-  margin-top: 10px;
-  font-weight: 600;
 }
 
-.popup-content button:hover {
-  background: #e0b73c;
+.save {
+  background-color: #d6a925;
+  color: white;
+}
+
+.cancel {
+  background-color: #ddd;
+}
+
+/* --- MODAL HEADER STYLES --- */
+
+/* Adjust the modal content padding so the new header fits */
+.modal-content {
+    padding: 0; /* Remove padding from the content wrapper */
+    border-radius: 10px;
+}
+
+/* Style for the thin gray bar at the very top */
+.modal-header-top {
+    display: flex;
+    align-items: center;
+    padding: 10px 15px;
+    background-color: #f7f7f7; /* Light gray background */
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    border-bottom: 1px solid #ddd;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.05); /* Subtle shadow */
+}
+
+.modal-header-top h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+    color: #333;
+    /* Center the title by pushing space around it */
+    flex-grow: 1; 
+    text-align: left;
+    /* Compensate for the margin on the close icon */
+    transform: translateX(10px); 
+}
+
+.edit-profile-modal .form .header-control-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+
+.edit-profile-modal .form .header-control-row label {
+    margin-bottom: 0;
+    margin-right: 10px;
+    flex-shrink: 0;
+}
+
+.edit-profile-modal .form #coverColor {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid #ccc;
+    cursor: pointer;
+    border-radius: 4px;
+    flex-shrink: 0;
+    transform: translateY(2px);
+}
+
+.edit-profile-modal .form #coverColor::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+.edit-profile-modal .form #coverColor::-webkit-color-swatch {
+    border: none;
+    border-radius: 4px;
+}
+.edit-profile-modal .form #coverColor::-moz-color-swatch {
+    border: none;
+    border-radius: 4px;
+}
+
+.edit-profile-modal .form .header-control-row .buttons {
+    margin: 0;
+    flex-grow: 1;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.edit-profile-modal .form .header-control-row .save {
+    min-width: 80px;
+    height: 40px;
+    color:#000;
+  border: solid 2px;
+  border-color: #000;
+  background-color: #ffc107;
+}
+
+/* Style for the close/X icon */
+.modal-header-top .close-icon {
+    font-size: 20px;
+    color: #666;
+    cursor: pointer;
+    transition: color 0.2s;
+    z-index: 10; /* Ensure it's clickable */
+}
+
+.modal-header-top .close-icon:hover {
+    color: #000;
+}
+
+/* Re-add padding to the form area */
+.edit-profile-modal .form {
+    padding: 20px;
 }
 
 /* ===== FOOTER ===== */

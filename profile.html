@@ -40,7 +40,7 @@
   <div class="profile-header">
     <div class="cover" id="cover"></div>
  <div class="profile-info">
-  <img src="default-profile.png" alt="Profile Picture" class="profile-pic" id="profilePic">
+  <img src="images/def-profile.png" alt="Profile Picture" class="profile-pic" id="profilePic">
   <div class="profile-details">
     <h2 id="displayName">Your Name</h2>
     <div class="profile-meta">
@@ -91,20 +91,41 @@
 
 
 <main class="main">
-  <!-- Edit Profile Popup -->
-  <div class="popup" id="editPopup">
-    <div class="popup-content">
-      <h3>Edit Profile</h3>
-      <input type="text" id="nameInput" placeholder="Enter your name">
-      <input type="text" id="usernameInput" placeholder="Enter username">
-      <textarea id="bioInput" placeholder="Write your bio"></textarea>
-      <label for="coverColor">Cover Color:</label>
-      <input type="color" id="coverColor">
-      <input type="file" id="profileImageInput" accept="image/*">
-      <button id="saveProfileBtn">Save</button>
-      <button id="closePopupBtn">Cancel</button>
+
+<div class="edit-profile-modal" id="editPopup">
+    <div class="modal-content">
+        <div class="modal-header-top">
+            <i class="fas fa-times close-icon" id="closePopupBtnAlt"></i> 
+            <h2>Edit Profile</h2>
+        </div>
+        <div class="header" id="header">
+            <div class="profile-pic-container">
+                <img id="profile-pic" src="images/default-profile.png" alt="Profile Picture">
+                <input type="file" id="upload" accept="image/*" hidden>
+                <label for="upload" class="upload-icon">+</label>
+            </div>
+        </div>
+
+        <div class="form">
+            <label>Display Name</label>
+            <input type="text" id="nameInput" placeholder="Display Name">
+
+            <label>Username</label>
+            <input type="text" id="usernameInput" placeholder="@username">
+
+            <label>Bio</label>
+            <textarea id="bioInput" placeholder="Write your bio..."></textarea>
+
+<div class="header-control-row">
+          <label for="coverColor">Edit Header Color:</label>
+          <input type="color" id="coverColor" value="#d6a925">
+          <div class="buttons">
+            <button id="saveProfileBtn" class="save">Save</button>
+          </div>
+      </div>
+        </div>
     </div>
-  </div>
+</div>
 
 <div class="write-post">
   <textarea id="postText" placeholder="What's on your mind?"></textarea>
@@ -205,15 +226,62 @@ function loadCurrentProfile() {
 
 // Edit profile functionality
 const editPopup = document.getElementById("editPopup");
-document.getElementById("editProfileBtn").onclick = () => editPopup.style.display = "flex";
-document.getElementById("closePopupBtn").onclick = () => editPopup.style.display = "none";
+const cover = document.getElementById("cover"); // main profile header
+const headerColorInput = document.getElementById("coverColor");
 
-document.getElementById("saveProfileBtn").onclick = () => {
-  const name = document.getElementById("nameInput").value.trim();
-  const username = document.getElementById("usernameInput").value.trim();
-  const bio = document.getElementById("bioInput").value.trim();
-  const coverColor = document.getElementById("coverColor").value;
-  const imageFile = document.getElementById("profileImageInput").files[0];
+let originalCoverColor = ''; // <-- NEW
+
+// Open modal
+document.getElementById("editProfileBtn").onclick = () => {
+  editPopup.style.display = "flex";
+
+  // Load current user data into modal inputs
+  const user = getCurrentUser();
+  if (user) {
+    document.querySelector(".edit-profile-modal input[placeholder='Display Name']").value = user.displayName || "";
+    document.querySelector(".edit-profile-modal input[placeholder='@username']").value = user.id || "";
+    document.querySelector(".edit-profile-modal textarea").value = user.bio || "";
+    headerColorInput.value = user.coverColor || "#d6a925";
+    
+    // 💡 NEW: Load the current profile picture into the modal's preview area
+    document.getElementById('profile-pic').src = user.profilePic || 'images/default-profile.png';
+    
+    // 💡 NEW: Store the current/original color
+    originalCoverColor = user.coverColor || '#f7c943'; 
+    
+    // Update modal header preview
+    document.querySelector(".edit-profile-modal .header").style.backgroundColor = headerColorInput.value;
+  }
+};
+
+// Function to handle closing the modal (used by the 'X' icon)
+function closeEditModal() {
+    editPopup.style.display = "none";
+    // This line performs the "Cancel" action: reverting the live color preview
+    if (typeof originalCoverColor !== 'undefined') {
+        cover.style.backgroundColor = originalCoverColor;
+    }
+}
+
+// Attach the close function to the new 'X' icon
+document.getElementById("closePopupBtnAlt").onclick = closeEditModal;
+
+// Live header color preview
+headerColorInput.addEventListener("input", () => {
+  const color = headerColorInput.value;
+  // Live preview in modal header
+  document.querySelector(".edit-profile-modal .header").style.backgroundColor = color;
+  // 🗑️ DELETE: The problematic line below that changed the main profile color instantly.
+  // cover.style.backgroundColor = color; 
+});
+
+// Save profile
+document.querySelector(".save").onclick = () => {
+  const name = document.querySelector(".edit-profile-modal input[placeholder='Display Name']").value.trim();
+  const username = document.querySelector(".edit-profile-modal input[placeholder='@username']").value.trim();
+  const bio = document.querySelector(".edit-profile-modal textarea").value.trim();
+  const coverColor = headerColorInput.value;
+  const imageFile = document.getElementById("upload").files[0];
 
   const users = readUsers();
   const currentId = getCurrentId();
@@ -245,6 +313,7 @@ document.getElementById("saveProfileBtn").onclick = () => {
     editPopup.style.display = "none";
   };
 
+  // Handle image upload if there is one
   if (imageFile) {
     const reader = new FileReader();
     reader.onload = e => saveAndRefresh(e.target.result);
@@ -253,6 +322,19 @@ document.getElementById("saveProfileBtn").onclick = () => {
     saveAndRefresh();
   }
 };
+
+// Live profile picture preview in modal
+document.getElementById('upload').addEventListener('change', function(event) {
+  const file = event.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      // Update the profile picture in the modal for live preview
+      document.getElementById('profile-pic').src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+});
 
 // Post handling
 let selectedCategory = "Latest";
@@ -566,6 +648,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   loadPosts();
 });
+
 </script>
 
 
