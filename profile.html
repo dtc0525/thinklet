@@ -68,10 +68,21 @@
   <a href="#" class="menu-item">Write</a>
   <a href="#" class="menu-item">Notifications</a>
 
-  <div class="menu-item" style="padding:0; margin-top:10px;">
-    <label for="accountSwitcher" style="display:block; font-weight:700; margin-bottom:6px;">Switch Profile</label>
-    <select id="accountSwitcher" class="account-switcher" aria-label="Switch account"></select>
+<div class="menu-item" style="padding:0; margin-top:10px;">
+  <label for="accountSwitcher" style="display:block; font-weight:700; margin-bottom:6px;">
+    Switch Profile
+  </label>
+
+  <!-- Main account dropdown -->
+  <select id="accountSwitcher" class="account-switcher" aria-label="Switch account" style="width:100%;"></select>
+
+  <!-- Add Account link aligned RIGHT -->
+  <div style="text-align:right; margin-top:4px;">
+    <a href="login.html" id="addAccountLink" style="font-size:14px; text-decoration:none;">
+      + Add Account
+    </a>
   </div>
+</div>
 </nav>
       </div>
 
@@ -253,6 +264,14 @@ document.getElementById("editProfileBtn").onclick = () => {
     document.querySelector(".edit-profile-modal .header").style.backgroundColor = headerColorInput.value;
   }
 };
+
+const accountSwitcher = document.getElementById('accountSwitcher');
+
+  accountSwitcher.addEventListener('change', function() {
+    if (this.value === "add_account") {
+      window.location.href = "login.html"; // or login.php
+    }
+  });
 
 // Function to handle closing the modal (used by the 'X' icon)
 function closeEditModal() {

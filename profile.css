@@ -491,12 +491,16 @@ header {
 
 .profile-pic-container {
 position: absolute;
-  bottom: -100px; /* <--- NEW VALUE: Pushes the container down more */
+  bottom: -60px; /* This value should now work correctly */
   left: 20px; 
   
-  /* Ensure these other styles are correct to keep the shape and position */
+  /* Ensure these styles are still present */
   transform: none; 
-
+  width: 80px; 
+  height: 80px;
+  border-radius: 50%; 
+  background-color: #ddd; 
+  overflow: hidden;
 }
 
 .profile-pic-container img {
