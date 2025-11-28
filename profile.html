@@ -214,10 +214,18 @@ function getCurrentId() { return localStorage.getItem(LS_CURRENT) || null; }
 function getUser(id) { return readUsers()[id] || null; }
 function getCurrentUser() { return getUser(getCurrentId()); }
 
-// Load current profile
+// Get user ID from URL query parameter (e.g., ?user=john_doe)
+function getProfileUserId() {
+  const urlParams = new URLSearchParams(window.location.search);
+  return urlParams.get('user') || getCurrentId();
+}
+
+// Load profile for a specific user (or current if none specified)
 function loadCurrentProfile() {
-  const user = getCurrentUser();
+  const userId = getProfileUserId();
+  const user = getUser(userId);
   if (!user) {
+    alert('User not found.');
     window.location.href = 'login.html';
     return;
   }
@@ -242,44 +250,45 @@ const headerColorInput = document.getElementById("coverColor");
 
 let originalCoverColor = ''; // <-- NEW
 
-// Open modal
+// Open modal (only if viewing own profile)
 document.getElementById("editProfileBtn").onclick = () => {
-  editPopup.style.display = "flex";
+  if (getProfileUserId() !== getCurrentId()) return; // Prevent editing others' profiles
+  editPopup.style.display = "flex";
 
-  // Load current user data into modal inputs
-  const user = getCurrentUser();
-  if (user) {
-    document.querySelector(".edit-profile-modal input[placeholder='Display Name']").value = user.displayName || "";
-    document.querySelector(".edit-profile-modal input[placeholder='@username']").value = user.id || "";
-    document.querySelector(".edit-profile-modal textarea").value = user.bio || "";
-    headerColorInput.value = user.coverColor || "#d6a925";
-    
-    // 💡 NEW: Load the current profile picture into the modal's preview area
-    document.getElementById('profile-pic').src = user.profilePic || 'images/default-profile.png';
-    
-    // 💡 NEW: Store the current/original color
-    originalCoverColor = user.coverColor || '#f7c943'; 
-    
-    // Update modal header preview
-    document.querySelector(".edit-profile-modal .header").style.backgroundColor = headerColorInput.value;
-  }
+  // Load current user data into modal inputs
+  const user = getCurrentUser();
+  if (user) {
+    document.querySelector(".edit-profile-modal input[placeholder='Display Name']").value = user.displayName || "";
+    document.querySelector(".edit-profile-modal input[placeholder='@username']").value = user.id || "";
+    document.querySelector(".edit-profile-modal textarea").value = user.bio || "";
+    headerColorInput.value = user.coverColor || "#d6a925";
+    
+    // 💡 NEW: Load the current profile picture into the modal's preview area
+    document.getElementById('profile-pic').src = user.profilePic || 'images/default-profile.png';
+    
+    // 💡 NEW: Store the current/original color
+    originalCoverColor = user.coverColor || '#f7c943'; 
+    
+    // Update modal header preview
+    document.querySelector(".edit-profile-modal .header").style.backgroundColor = headerColorInput.value;
+  }
 };
 
 const accountSwitcher = document.getElementById('accountSwitcher');
 
-  accountSwitcher.addEventListener('change', function() {
-    if (this.value === "add_account") {
-      window.location.href = "login.html"; // or login.php
-    }
-  });
+accountSwitcher.addEventListener('change', function() {
+  if (this.value === "add_account") {
+    window.location.href = "login.html"; // or login.php
+  }
+});
 
 // Function to handle closing the modal (used by the 'X' icon)
 function closeEditModal() {
-    editPopup.style.display = "none";
-    // This line performs the "Cancel" action: reverting the live color preview
-    if (typeof originalCoverColor !== 'undefined') {
-        cover.style.backgroundColor = originalCoverColor;
-    }
+  editPopup.style.display = "none";
+  // This line performs the "Cancel" action: reverting the live color preview
+  if (typeof originalCoverColor !== '') {
+    cover.style.backgroundColor = originalCoverColor;
+  }
 }
 
 // Attach the close function to the new 'X' icon
@@ -287,11 +296,11 @@ document.getElementById("closePopupBtnAlt").onclick = closeEditModal;
 
 // Live header color preview
 headerColorInput.addEventListener("input", () => {
-  const color = headerColorInput.value;
-  // Live preview in modal header
-  document.querySelector(".edit-profile-modal .header").style.backgroundColor = color;
-  // 🗑️ DELETE: The problematic line below that changed the main profile color instantly.
-  // cover.style.backgroundColor = color; 
+  const color = headerColorInput.value;
+  // Live preview in modal header
+  document.querySelector(".edit-profile-modal .header").style.backgroundColor = color;
+  // 🗑️ DELETE: The problematic line below that changed the main profile color instantly.
+  // cover.style.backgroundColor = color; 
 });
 
 // Save profile
@@ -344,15 +353,15 @@ document.querySelector(".save").onclick = () => {
 
 // Live profile picture preview in modal
 document.getElementById('upload').addEventListener('change', function(event) {
-  const file = event.target.files[0];
-  if (file) {
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      // Update the profile picture in the modal for live preview
-      document.getElementById('profile-pic').src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
+  const file = event.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      // Update the profile picture in the modal for live preview
+      document.getElementById('profile-pic').src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
 });
 
 // Post handling
@@ -376,8 +385,8 @@ imageUpload.addEventListener("change", function() {
 
 // Post functions
 function toggleMenu(index) {
-    const menu = document.getElementById(`menu-${index}`);
-    menu.classList.toggle('active'); // toggles CSS class
+  const menu = document.getElementById(`menu-${index}`);
+  menu.classList.toggle('active'); // toggles CSS class
 }
 
 function deletePost(userId, postTimestamp) {
@@ -618,14 +627,15 @@ function runSearch() {
     const div = document.createElement("div");
     div.classList.add("search-result");
     div.innerHTML = `
-      <div style="display:flex; align-items:center; gap:10px;">
-        <img src="${u.profilePic || 'default-profile.png'}" style="width:40px;height:40px;border-radius:50%;">
-        <div>
-          <strong>${u.displayName}</strong> <br>
-          <small>@${u.id}</small>
+      <a href="profile.html?user=${u.id}" style="text-decoration: none; color: inherit; display: block;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <img src="${u.profilePic || 'default-profile.png'}" style="width:40px;height:40px;border-radius:50%;">
+          <div>
+            <strong>${u.displayName}</strong> <br>
+            <small>@${u.id}</small>
+          </div>
         </div>
-      </div>
-      <button onclick="switchAccount('${u.id}')">Switch</button>
+      </a>
     `;
     resultBox.appendChild(div);
   });
