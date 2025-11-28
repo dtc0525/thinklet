@@ -630,3 +630,81 @@ footer {
     color: #888;
 }
 
+/* ===== HEADER (Search Container) ===== */
+.search-container {
+    flex: 1;
+    max-width: 500px;
+    margin: 0 40px;
+    position: relative; /* Required for dropdown positioning */
+}
+
+.search-input {
+    width: 100%;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 20px;
+    background: #fff;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.3s;
+}
+
+.search-input:focus {
+    box-shadow: 0 0 0 2px rgba(0, 120, 255, 0.2);
+}
+
+.search-input::placeholder {
+    color: #999;
+}
+
+/* ===== SEARCH RESULTS DROPDOWN ===== */
+.search-results {
+    position: absolute;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    width: 100%;
+    max-height: 250px;
+    overflow-y: auto;
+    margin-top: 5px;
+    z-index: 1000;
+    display: none; /* Hidden by default */
+}
+
+.search-results.active {
+    display: block; /* Shown when active */
+}
+
+.search-result {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    border-bottom: 1px solid #eee;
+}
+
+.search-result:hover {
+    background: #f8f8f8; /* Hover effect */
+}
+
+.search-result a {
+    text-decoration: none;
+    color: inherit;
+    display: block; /* Makes the whole result clickable */
+}
+
+.search-result img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}
+
+.search-result strong {
+    display: block;
+    font-weight: bold;
+}
+
+.search-result small {
+    color: #777;
+    font-size: 0.9em;
+}

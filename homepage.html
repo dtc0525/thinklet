@@ -18,9 +18,10 @@
             <span>Thinklet</span>
         </div>
 
-    <div class="topbar-center">
-      <input id="searchInput" type="search" placeholder="Search posts, people, categories..." />
-    </div>
+   <div class="search-container">
+  <input type="search" id="searchInput" placeholder="Search posts, people, categories..." class="search-input" oninput="runSearch()">
+  <div id="searchResults" class="search-results"></div>
+</div>
 
     <div class="nav-right">
       <a href="profile.html">Your Profile</a>

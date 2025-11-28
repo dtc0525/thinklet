@@ -479,6 +479,7 @@ function loadPosts() {
   
   const users = readUsers();
   const selectedCategory = document.querySelector('.category-btn.active')?.textContent.trim() || 'Latest';
+  const profileUserId = getProfileUserId(); // Get the user whose profile we're viewing
   
   let allPosts = [];
   Object.values(users).forEach(user => {
@@ -494,11 +495,12 @@ function loadPosts() {
     }
   });
 
-  // Sort by date and filter
+  // Sort by date and filter by user and category
   allPosts.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-  const filteredPosts = selectedCategory === "Latest" 
-    ? allPosts 
-    : allPosts.filter(post => post.category === selectedCategory);
+  const filteredPosts = allPosts.filter(post => 
+    post.userId === profileUserId && // Only posts from the profile user
+    (selectedCategory === "Latest" || post.category === selectedCategory)
+  );
 
   container.innerHTML = "";
   
@@ -683,7 +685,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 </script>
-
 
 </body>
 </html>

@@ -62,6 +62,13 @@ document.addEventListener("DOMContentLoaded", () => {
   loadPostsFromStorage();
 });
 
+//search
+
+const searchInput = document.getElementById("searchInput");
+if (searchInput) {
+  searchInput.addEventListener("input", runSearch);
+}
+
 // =====================================================
 // Add Welcome Post (only once)
 // =====================================================
@@ -502,3 +509,63 @@ function getTimeAgo(date) {
   
   return "Just now";
 }
+
+
+// =====================================================
+// Search Functionality (Added)
+// =====================================================
+function searchUsers(keyword) {
+  const users = readUsers();
+  const term = keyword.toLowerCase().trim();
+  return Object.values(users).filter(u =>
+    u.displayName.toLowerCase().includes(term) ||
+    u.id.toLowerCase().includes(term)
+  );
+}
+
+function runSearch() {
+  const keyword = document.getElementById("searchInput").value;
+  const resultBox = document.getElementById("searchResults");
+  resultBox.innerHTML = "";
+  
+  if (!keyword.trim()) {
+    resultBox.classList.remove("active");
+    return;
+  }
+
+  const results = searchUsers(keyword);
+
+  if (results.length === 0) {
+    resultBox.innerHTML = "<p>No users found.</p>";
+    resultBox.classList.add("active");
+    return;
+  }
+
+  results.forEach(u => {
+    const div = document.createElement("div");
+    div.classList.add("search-result");
+    div.innerHTML = `
+      <a href="profile.html?user=${u.id}" style="text-decoration: none; color: inherit; display: block;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <img src="${u.profilePic || 'images/def-profile.png'}" style="width:40px;height:40px;border-radius:50%;">
+          <div>
+            <strong>${u.displayName}</strong> <br>
+            <small>@${u.id}</small>
+          </div>
+        </div>
+      </a>
+    `;
+    resultBox.appendChild(div);
+  });
+
+  resultBox.classList.add("active");
+}
+
+// Hide search results when clicking outside
+document.addEventListener('click', (e) => {
+  const searchContainer = document.querySelector('.search-container');
+  const results = document.getElementById("searchResults");
+  if (searchContainer && results && !searchContainer.contains(e.target)) {
+    results.classList.remove("active");
+  }
+});
