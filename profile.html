@@ -109,6 +109,7 @@
             <i class="fas fa-times close-icon" id="closePopupBtnAlt"></i> 
             <h2>Edit Profile</h2>
         </div>
+
         <div class="header" id="header">
             <div class="profile-pic-container">
                 <img id="profile-pic" src="images/default-profile.png" alt="Profile Picture">
@@ -127,16 +128,19 @@
             <label>Bio</label>
             <textarea id="bioInput" placeholder="Write your bio..."></textarea>
 
-<div class="header-control-row">
-          <label for="coverColor">Edit Header Color:</label>
-          <input type="color" id="coverColor" value="#d6a925">
-          <div class="buttons">
-            <button id="saveProfileBtn" class="save">Save</button>
-          </div>
-      </div>
+            <div class="header-control-row">
+                <label for="coverColor">Edit Header Color:</label>
+                <input type="color" id="coverColor" value="#d6a925">
+            </div>
+
+            <!-- Move Save button here -->
+            <div class="buttons">
+                <button id="saveProfileBtn" class="save">Save</button>
+            </div>
         </div>
     </div>
 </div>
+
 
 <div class="write-post">
   <textarea id="postText" placeholder="What's on your mind?"></textarea>

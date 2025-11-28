@@ -35,7 +35,7 @@ body {
 
 .search-input:focus {
     background: #fff;
-    border-color: #0078ff;
+    border-color: #1b4b81;
     box-shadow: 0 0 0 3px rgba(0, 120, 255, 0.15);
 }
 
@@ -495,7 +495,7 @@ header {
 
 .profile-pic-container {
   position: absolute;
-  bottom: -60px; /* This will now work correctly */
+  bottom: -25px; /* This will now work correctly */
   left: 20px;
 
   /* Keep your intended styling */
@@ -574,7 +574,7 @@ textarea {
 
 .save {
   background-color: #d6a925;
-  color: white;
+  color: rgb(0, 0, 0);
 }
 
 .cancel {
