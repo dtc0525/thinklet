@@ -934,7 +934,7 @@ footer {
 /* JS will toggle this class */
 .menu-options.active {
   display: block;
-
+}
 
 @media (max-width: 768px) {
     /* Remove the column layout for desktop */

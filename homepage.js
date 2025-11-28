@@ -1,47 +1,111 @@
-// -------------------------------
-// Thinklet Homepage Functionality
-// -------------------------------
+// =====================================================
+// Thinklet Homepage - Integrated with Profile System
+// =====================================================
 
-// DOM elements
+// Constants matching profile.js
+const LS_USERS = 'users';
+const LS_CURRENT = 'currentUserId';
+
+// ---- Helper Functions (same as profile.js) ----
+function readUsers() { 
+  return JSON.parse(localStorage.getItem(LS_USERS) || '{}'); 
+}
+
+function writeUsers(u) { 
+  localStorage.setItem(LS_USERS, JSON.stringify(u)); 
+}
+
+function getCurrentId() { 
+  return localStorage.getItem(LS_CURRENT) || null; 
+}
+
+function getUser(id) { 
+  return readUsers()[id] || null; 
+}
+
+function getCurrentUser() { 
+  return getUser(getCurrentId()); 
+}
+
+// ---- DOM Elements ----
 const postForm = document.getElementById("postForm");
 const postText = document.getElementById("postText");
 const postImageInput = document.getElementById("postImage");
 const postsContainer = document.getElementById("postsContainer");
 const categoryButtons = document.querySelectorAll(".cat-btn");
 const categoryMenu = document.getElementById("categoryMenu");
+
 let selectedCategory = "Latest";
 
-// ---------------
-// Load on startup
-// ---------------
+// Debug: Check if elements exist
+console.log("Post Form:", postForm);
+console.log("Post Text:", postText);
+console.log("Post Image Input:", postImageInput);
+console.log("Posts Container:", postsContainer);
+console.log("Category Buttons:", categoryButtons);
+console.log("Category Menu:", categoryMenu);
+
+// =====================================================
+// INITIALIZATION
+// =====================================================
 document.addEventListener("DOMContentLoaded", () => {
-  loadPostsFromStorage();
+  console.log("Homepage loaded");
+  
+  const currentUser = getCurrentUser();
+  
+  if (!currentUser) {
+    console.log("No current user, but allowing access");
+  }
+
+  console.log("Current user:", currentUser ? currentUser.displayName : "None");
   addConstantPost();
+  loadPostsFromStorage();
 });
 
-// ---------------
-// Add constant post (like the one in your image)
-// ---------------
+// =====================================================
+// Add Welcome Post (only once)
+// =====================================================
 function addConstantPost() {
-  const storedPosts = JSON.parse(localStorage.getItem("posts")) || [];
-  if (storedPosts.length === 0) {
-    const constantPost = {
-      id: Date.now(),
-      text: "✨ Welcome to Thinklet — Share your thoughts, ideas, and creativity with everyone!",
-      category: "Announcements",
+  const users = readUsers();
+  
+  // Check if any admin post already exists
+  const hasWelcomePost = Object.values(users).some(u => 
+    u.posts && u.posts.some(p => p.isWelcome)
+  );
+
+  if (!hasWelcomePost) {
+    // Create admin user if doesn't exist
+    if (!users['thinklet_admin']) {
+      users['thinklet_admin'] = {
+        id: 'thinklet_admin',
+        displayName: 'Thinklet Admin',
+        username: 'thinklet_admin',
+        profilePic: 'https://i.pravatar.cc/48?u=thinklet-admin',
+        coverColor: '#f7c943',
+        bio: 'Welcome to Thinklet!',
+        followers: [],
+        posts: []
+      };
+    }
+
+    // Add welcome post
+    users['thinklet_admin'].posts.unshift({
+      text: '✨ Welcome to Thinklet — Share your thoughts, ideas, and creativity with everyone!',
+      category: 'Announcements',
       images: [],
       likes: 2,
-      comments: ["Excited to be here!", "Let's make this community great!"],
-    };
-    storedPosts.push(constantPost);
-    localStorage.setItem("posts", JSON.stringify(storedPosts));
-    displayPost(constantPost);
+      comments: ['Excited to be here!', 'Lets make this community great!'],
+      timestamp: new Date().toISOString(),
+      isWelcome: true
+    });
+
+    writeUsers(users);
   }
 }
 
-// ---------------
-// Category buttons (inside form)
-// ---------------
+// =====================================================
+// Category Selection (Form)
+// =====================================================
 categoryButtons.forEach(btn => {
   btn.addEventListener("click", () => {
     categoryButtons.forEach(b => b.classList.remove("active"));
@@ -50,84 +114,222 @@ categoryButtons.forEach(btn => {
   });
 });
 
-// ---------------
-// Handle new post
-// ---------------
+// =====================================================
+// Handle New Post Submission
+// =====================================================
 postForm.addEventListener("submit", e => {
   e.preventDefault();
+  console.log("Form submitted");
 
   const text = postText.value.trim();
-  if (!text) return alert("Please write something before posting.");
+  if (!text) {
+    alert("Please write something before posting.");
+    return;
+  }
 
-  const files = Array.from(postImageInput.files).slice(0, 4);
-  const imagePromises = files.map(file => readFileAsDataURL(file));
+  const currentUser = getCurrentUser();
+  if (!currentUser) {
+    alert('Please log in first');
+    window.location.href = 'login.html';
+    return;
+  }
 
-  Promise.all(imagePromises).then(images => {
-    const post = {
-      id: Date.now(),
-      text,
-      category: selectedCategory || "Uncategorized",
-      images,
-      likes: 0,
-      comments: [],
-    };
+  console.log("Current user:", currentUser.displayName);
 
-    savePost(post);
-    displayPost(post, true);
-    postForm.reset();
-    categoryButtons.forEach(b => b.classList.remove("active"));
-    selectedCategory = "Latest";
-  });
+  const files = Array.from(postImageInput.files);
+  console.log("Files selected:", files.length);
+
+  if (files.length > 3) {
+    alert("Maximum 3 images allowed per post to save storage");
+    return;
+  }
+
+  if (files.length === 0) {
+    // No images, post immediately
+    console.log("No images, posting text only");
+    saveNewPost([], text, selectedCategory);
+  } else {
+    // Process images
+    console.log("Processing " + files.length + " images...");
+    const imagePromises = files.map((file, index) => {
+      console.log("Reading file " + (index + 1) + ": " + file.name);
+      return readFileAsDataURL(file);
+    });
+    
+    Promise.all(imagePromises)
+      .then(images => {
+        console.log("All images read successfully, saving post...");
+        saveNewPost(images, text, selectedCategory);
+      })
+      .catch(err => {
+        console.error("Error reading files:", err);
+        alert("Error uploading images. Please try again.");
+      });
+  }
 });
 
-// ---------------
-// Read file as base64
-// ---------------
+// =====================================================
+// Read File as Base64 with Compression
+// =====================================================
 function readFileAsDataURL(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = e => resolve(e.target.result);
-    reader.onerror = err => reject(err);
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let width = img.width;
+        let height = img.height;
+        
+        // Reduce dimensions significantly
+        const maxWidth = 600;
+        const maxHeight = 600;
+        
+        if (width > maxWidth) {
+          height = (height * maxWidth) / width;
+          width = maxWidth;
+        }
+        if (height > maxHeight) {
+          width = (width * maxHeight) / height;
+          height = maxHeight;
+        }
+        
+        canvas.width = width;
+        canvas.height = height;
+        
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        
+        // Compress heavily to JPEG with 50% quality
+        const compressed = canvas.toDataURL('image/jpeg', 0.5);
+        console.log("Image compressed to smaller size");
+        resolve(compressed);
+      };
+      img.onerror = () => reject(new Error("Failed to load image"));
+      img.src = e.target.result;
+    };
+    reader.onerror = (err) => {
+      console.error("Error reading file:", err);
+      reject(err);
+    };
     reader.readAsDataURL(file);
   });
 }
 
-// ---------------
-// Save post to localStorage
-// ---------------
-function savePost(post) {
-  const posts = JSON.parse(localStorage.getItem("posts")) || [];
-  posts.unshift(post);
-  localStorage.setItem("posts", JSON.stringify(posts));
+// =====================================================
+// Save New Post Function
+// =====================================================
+function saveNewPost(images, text, category) {
+  try {
+    console.log("Saving post with " + images.length + " images");
+    
+    const users = readUsers();
+    const userId = getCurrentId();
+    
+    if (!users[userId]) {
+      console.error("User not found");
+      alert('User not found');
+      return;
+    }
+
+    if (!users[userId].posts) {
+      users[userId].posts = [];
+    }
+
+    const newPost = {
+      text: text,
+      category: category || "Uncategorized",
+      images: images,
+      likes: 0,
+      comments: [],
+      timestamp: new Date().toISOString()
+    };
+
+    users[userId].posts.unshift(newPost);
+    writeUsers(users);
+
+    console.log("Post saved successfully");
+
+    // Reset form
+    postForm.reset();
+    postText.value = "";
+    postImageInput.value = "";
+    categoryButtons.forEach(b => b.classList.remove("active"));
+    selectedCategory = "Latest";
+
+    // Refresh posts display
+    postsContainer.innerHTML = "";
+    loadPostsFromStorage();
+    
+    alert("Post created successfully with " + images.length + " image(s)!");
+  } catch (error) {
+    console.error("Error saving post:", error);
+    alert("Error saving post: " + error.message);
+  }
 }
 
-// ---------------
-// Load posts
-// ---------------
+// =====================================================
+// Load and Display All Posts
+// =====================================================
 function loadPostsFromStorage() {
-  const posts = JSON.parse(localStorage.getItem("posts")) || [];
-  posts.forEach(p => displayPost(p));
+  const users = readUsers();
+  let allPosts = [];
+
+  // Gather all posts from all users
+  Object.keys(users).forEach(userId => {
+    const user = users[userId];
+    if (user.posts && Array.isArray(user.posts)) {
+      user.posts.forEach((post, postIndex) => {
+        allPosts.push({
+          ...post,
+          userId: userId,
+          postIndex: postIndex,
+          userName: user.displayName || user.id,
+          userPic: user.profilePic || 'images/def-profile.png'
+        });
+      });
+    }
+  });
+
+  // Sort by date (newest first)
+  allPosts.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+  // Apply category filter if needed
+  const activeCategory = document.querySelector('.category-btn.active');
+  const selectedFilter = activeCategory ? activeCategory.dataset.category : 'All';
+  
+  const filteredPosts = selectedFilter === 'All' || selectedFilter === 'Latest'
+    ? allPosts 
+    : allPosts.filter(p => p.category === selectedFilter);
+
+  postsContainer.innerHTML = "";
+  filteredPosts.forEach(post => displayPost(post));
 }
 
-// ---------------
-// Display a single post
-// ---------------
-function displayPost(post, prepend = false) {
+// =====================================================
+// Display Single Post
+// =====================================================
+function displayPost(post) {
   const postEl = document.createElement("div");
   postEl.className = "post";
-  postEl.dataset.id = post.id;
+  postEl.dataset.id = `${post.userId}-${post.timestamp}`;
 
-  // Images
+  const currentUser = getCurrentUser();
+  const isOwnPost = post.userId === getCurrentId();
+  const timeAgo = getTimeAgo(new Date(post.timestamp));
+
+  // Images HTML - Display all images
   let imgHTML = "";
   if (post.images && post.images.length > 0) {
-    imgHTML = `
-      <div class="post-image">
-        ${post.images.map(img => `<img src="${img}" alt="Post image">`).join("")}
-      </div>
-    `;
+    imgHTML = `<div class="post-image">
+      ${post.images.map(img => `<img src="${img}" alt="Post image">`).join("")}
+    </div>`;
+  } else if (post.image) {
+    // Fallback for old format with single image
+    imgHTML = `<div class="post-image"><img src="${post.image}" alt="Post image"></div>`;
   }
 
-  // Comments
+  // Comments HTML
   let commentHTML = "";
   if (post.comments && post.comments.length > 0) {
     commentHTML = post.comments.map(c => `<div class="comment">${c}</div>`).join("");
@@ -136,17 +338,21 @@ function displayPost(post, prepend = false) {
   postEl.innerHTML = `
     <div class="post-head">
       <div class="post-left">
-        <img src="https://i.pravatar.cc/48?u=${post.id}" class="post-avatar">
+        <img src="${post.userPic}" class="post-avatar" onerror="this.src='images/def-profile.png'">
         <div>
-          <div class="post-meta"><strong>User</strong> · <span>${new Date(post.id).toLocaleString()}</span></div>
-          <div class="post-category">${post.category}</div>
+          <div class="post-meta">
+            <strong>${post.userName}</strong> · <span>${timeAgo}</span>
+          </div>
+          ${post.category ? `<div class="post-category">${post.category}</div>` : ''}
         </div>
       </div>
       <div class="menu-options">
-        <button class="menu-dot">⋯</button>
-        <div class="menu-popup">
-          <button class="delete-btn">Delete Post</button>
-        </div>
+        ${isOwnPost ? `
+          <button class="menu-dot">⋯</button>
+          <div class="menu-popup">
+            <button class="delete-btn">Delete Post</button>
+          </div>
+        ` : ''}
       </div>
     </div>
 
@@ -154,11 +360,11 @@ function displayPost(post, prepend = false) {
     ${imgHTML}
 
     <div class="post-actions">
-      <button class="like-btn ${post.liked ? "active" : ""}">❤️ ${post.likes}</button>
+      <button class="like-btn" data-likes="${post.likes || 0}">❤️ ${post.likes || 0}</button>
       <button class="comment-btn">💬 Comment</button>
     </div>
 
-    <div class="comment-area">
+    <div class="comment-area" style="display: none;">
       ${commentHTML}
       <input type="text" class="comment-input" placeholder="Write a comment...">
     </div>
@@ -167,11 +373,7 @@ function displayPost(post, prepend = false) {
   // Like button
   const likeBtn = postEl.querySelector(".like-btn");
   likeBtn.addEventListener("click", () => {
-    post.liked = !post.liked;
-    post.likes += post.liked ? 1 : -1;
-    likeBtn.textContent = `❤️ ${post.likes}`;
-    likeBtn.classList.toggle("active");
-    updatePost(post);
+    likePost(post.userId, post.postIndex);
   });
 
   // Comment toggle
@@ -181,87 +383,122 @@ function displayPost(post, prepend = false) {
 
   commentBtn.addEventListener("click", () => {
     commentArea.style.display = commentArea.style.display === "block" ? "none" : "block";
-    commentInput.focus();
+    if (commentArea.style.display === "block") commentInput.focus();
   });
 
-  // Comment input
+  // Add comment
   commentInput.addEventListener("keypress", e => {
-    if (e.key === "Enter" && commentInput.value.trim() !== "") {
-      const commentText = commentInput.value.trim();
-      const newComment = document.createElement("div");
-      newComment.classList.add("comment");
-      newComment.textContent = commentText;
-      commentArea.insertBefore(newComment, commentInput);
-      post.comments.push(commentText);
+    if (e.key === "Enter" && commentInput.value.trim()) {
+      addComment(post.userId, post.postIndex, commentInput.value.trim());
       commentInput.value = "";
-      updatePost(post);
+      postsContainer.innerHTML = "";
+      loadPostsFromStorage();
     }
   });
 
-  // Delete menu
-  const menuDot = postEl.querySelector(".menu-dot");
-  const popup = postEl.querySelector(".menu-popup");
-  menuDot.addEventListener("click", () => {
-    popup.style.display = popup.style.display === "block" ? "none" : "block";
-  });
-  document.addEventListener("click", e => {
-    if (!menuDot.contains(e.target)) popup.style.display = "none";
-  });
+  // Delete post (only own posts)
+  if (isOwnPost) {
+    const menuDot = postEl.querySelector(".menu-dot");
+    const popup = postEl.querySelector(".menu-popup");
+    const deleteBtn = postEl.querySelector(".delete-btn");
 
-  // Delete post
-  const deleteBtn = postEl.querySelector(".delete-btn");
-  deleteBtn.addEventListener("click", () => {
-    if (confirm("Delete this post?")) {
-      postEl.remove();
-      deletePost(post.id);
-    }
-  });
+    menuDot.addEventListener("click", (e) => {
+      e.stopPropagation();
+      popup.style.display = popup.style.display === "block" ? "none" : "block";
+    });
 
-  if (prepend) {
-    postsContainer.prepend(postEl);
-  } else {
-    postsContainer.appendChild(postEl);
+    document.addEventListener("click", e => {
+      if (!menuDot.contains(e.target) && !popup.contains(e.target)) {
+        popup.style.display = "none";
+      }
+    });
+
+    deleteBtn.addEventListener("click", () => {
+      if (confirm("Delete this post?")) {
+        deletePost(post.userId, post.postIndex);
+      }
+    });
   }
+
+  postsContainer.appendChild(postEl);
 }
 
-// ---------------
-// Update post in storage
-// ---------------
-function updatePost(updatedPost) {
-  const posts = JSON.parse(localStorage.getItem("posts")) || [];
-  const index = posts.findIndex(p => p.id === updatedPost.id);
-  if (index !== -1) {
-    posts[index] = updatedPost;
-    localStorage.setItem("posts", JSON.stringify(posts));
-  }
-}
+// =====================================================
+// Like Post
+// =====================================================
+function likePost(userId, postIndex) {
+  const users = readUsers();
+  if (!users[userId]?.posts?.[postIndex]) return;
 
-// ---------------
-// Delete post
-// ---------------
-function deletePost(id) {
-  const posts = JSON.parse(localStorage.getItem("posts")) || [];
-  const updated = posts.filter(p => p.id !== id);
-  localStorage.setItem("posts", JSON.stringify(updated));
-}
+  const post = users[userId].posts[postIndex];
+  post.likes = (post.likes || 0) + 1;
 
-// ---------------
-// Category filtering (sidebar buttons)
-// ---------------
-categoryMenu.querySelectorAll(".category-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    categoryMenu.querySelectorAll(".category-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-
-    const category = btn.dataset.category;
-    filterPosts(category);
-  });
-});
-
-function filterPosts(category) {
-  const posts = JSON.parse(localStorage.getItem("posts")) || [];
+  writeUsers(users);
   postsContainer.innerHTML = "";
+  loadPostsFromStorage();
+}
 
-  const filtered = category === "All" ? posts : posts.filter(p => p.category === category);
-  filtered.forEach(displayPost);
+// =====================================================
+// Add Comment
+// =====================================================
+function addComment(userId, postIndex, comment) {
+  const users = readUsers();
+  if (!users[userId]?.posts?.[postIndex]) return;
+
+  const post = users[userId].posts[postIndex];
+  if (!post.comments) post.comments = [];
+  post.comments.push(comment);
+
+  writeUsers(users);
+}
+
+// =====================================================
+// Delete Post
+// =====================================================
+function deletePost(userId, postIndex) {
+  const users = readUsers();
+  if (!users[userId]?.posts?.[postIndex]) return;
+
+  users[userId].posts.splice(postIndex, 1);
+  writeUsers(users);
+
+  postsContainer.innerHTML = "";
+  loadPostsFromStorage();
+}
+
+// =====================================================
+// Category Filtering (Sidebar)
+// =====================================================
+if (categoryMenu) {
+  categoryMenu.querySelectorAll(".category-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      categoryMenu.querySelectorAll(".category-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      loadPostsFromStorage();
+    });
+  });
+}
+
+// =====================================================
+// Helper: Get Time Ago
+// =====================================================
+function getTimeAgo(date) {
+  const seconds = Math.floor((new Date() - date) / 1000);
+  
+  let interval = seconds / 31536000;
+  if (interval > 1) return Math.floor(interval) + " years ago";
+  
+  interval = seconds / 2592000;
+  if (interval > 1) return Math.floor(interval) + " months ago";
+  
+  interval = seconds / 86400;
+  if (interval > 1) return Math.floor(interval) + " days ago";
+  
+  interval = seconds / 3600;
+  if (interval > 1) return Math.floor(interval) + " hours ago";
+  
+  interval = seconds / 60;
+  if (interval > 1) return Math.floor(interval) + " minutes ago";
+  
+  return "Just now";
 }
