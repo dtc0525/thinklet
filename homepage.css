@@ -515,6 +515,7 @@ copyright {
   cursor: pointer;
   float: right;
   transition: 0.2s;
+  margin-top: -20px;
 }
 
 .post-btn:hover {

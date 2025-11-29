@@ -10,201 +10,205 @@
 </head>
 <body>
   <!-- Navbar -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thinklet | Profile</title>
+  <link rel="stylesheet" href="profile.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="icon" type="image/x-icon" href="images/Thinklet.png">
+</head>
+<body>
 
-   <header>
-    <div class="logo">
-        <div class="logo-icon">
-            <img src="images/Thinklet.png" alt="Thinklet Icon">
-        </div>
-        <span>Thinklet</span>
-    </div>
-   <div class="search-container">
-  <input 
-    type="search" 
-    id="searchInput" 
-    placeholder="Search posts, people, categories..." 
-    class="search-input"
-    oninput="runSearch()"
-  >
-  <div id="searchResults" class="search-results"></div>
-</div>
+<header>
+  <div class="logo">
+      <div class="logo-icon">
+          <img src="images/Thinklet.png" alt="Thinklet Icon">
+      </div>
+      <span>Thinklet</span>
+  </div>
 
-    <div class="nav-right">
-        <a href="homepage.html">Home</a>
-        <a href="#" class="active">Profile</a>
-        <a href="login.html">Logout</a>
-    </div>
+  <div class="search-container">
+    <input type="search" id="searchInput" placeholder="Search posts, people, categories..." class="search-input">
+    <div id="searchResults" class="search-results"></div>
+  </div>
+
+  <div class="nav-right">
+      <a href="homepage.html">Home</a>
+      <a href="#" class="active">Profile</a>
+      <a href="login.html">Logout</a>
+  </div>
 </header>
 
-  <!-- Profile Header -->
-  <div class="profile-header">
-    <div class="cover" id="cover"></div>
- <div class="profile-info">
-  <img src="images/def-profile.png" alt="Profile Picture" class="profile-pic" id="profilePic">
-  <div class="profile-details">
-    <h2 id="displayName">Your Name</h2>
-    <div class="profile-meta">
-      <p class="username" id="displayUsername">@username</p>
-      <div class="followers-info">
-        <span id="followersCount">0</span> followers
+<div class="profile-header">
+  <div class="cover" id="cover"></div>
+  <div class="profile-info">
+    <img src="images/def-profile.png" alt="Profile Picture" class="profile-pic" id="profilePic">
+
+    <div class="profile-details">
+      <h2 id="displayName">Your Name</h2>
+      <div class="profile-meta">
+        <p class="username" id="displayUsername">@username</p>
+        <div class="followers-info">
+          <span id="followersCount">0</span> followers
+        </div>
       </div>
+      <p class="bio" id="displayBio">This is your bio. You can edit it anytime.</p>
     </div>
-    <p class="bio" id="displayBio">This is your bio. You can edit it anytime.</p>
-  </div>
-  <div class="profile-actions">
-    <button class="edit-btn" id="editProfileBtn">Edit Profile</button>
-    <button class="follow-btn" id="followBtn">Follow</button>
+
+    <div class="profile-actions">
+      <button class="edit-btn" id="editProfileBtn">Edit Profile</button>
+      <button class="follow-btn" id="followBtn">Follow</button>
+    </div>
   </div>
 </div>
-  </div>
 
 <div class="layout">
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-      <div class="sidebar-section">
-        <div class="section-title">Menu</div>
-        <nav class="menu-list">
-  <a href="homepage.html" class="menu-item">Home</a>
-  <a href="#" class="menu-item">Write</a>
-  <a href="#" class="menu-item">Notifications</a>
 
-<div class="menu-item" style="padding:0; margin-top:10px;">
-  <label for="accountSwitcher" style="display:block; font-weight:700; margin-bottom:6px;">
-    Switch Profile
-  </label>
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="section-title">Menu</div>
+      <nav class="menu-list">
+        <a href="homepage.html" class="menu-item">Home</a>
+        <a href="#" class="menu-item">Write</a>
+        <a href="#" class="menu-item">Notifications</a>
 
-  <!-- Main account dropdown -->
-  <select id="accountSwitcher" class="account-switcher" aria-label="Switch account" style="width:100%;"></select>
+        <div class="menu-item" style="padding:0; margin-top:10px;">
+          <label for="accountSwitcher" style="display:block; font-weight:700; margin-bottom:6px;">Switch Profile</label>
+          <select id="accountSwitcher" class="account-switcher" aria-label="Switch account" style="width:100%;"></select>
 
-  <!-- Add Account link aligned RIGHT -->
-  <div style="text-align:right; margin-top:4px;">
-    <a href="login.html" id="addAccountLink" style="font-size:14px; text-decoration:none;">
-      + Add Account
-    </a>
-  </div>
-</div>
-</nav>
-      </div>
+          <div style="text-align:right; margin-top:4px;">
+            <a href="login.html" id="addAccountLink" style="font-size:14px; text-decoration:none;">+ Add Account</a>
+          </div>
+        </div>
+      </nav>
+    </div>
 
-      <div class="sidebar-section">
-        <div class="section-title">Categories</div>
-        <nav id="categoryMenu" class="category-list">
-          <button class="category-btn active" data-category="All">Latest</button>
-          <button class="category-btn" data-category="Travel">Travel</button>
-          <button class="category-btn" data-category="Food & Recipes">Food & Recipes</button>
-          <button class="category-btn" data-category="Health & Wellness">Health & Wellness</button>
-          <button class="category-btn" data-category="Study & Tips">Study & Tips</button>
-          <button class="category-btn" data-category="Entertainment">Entertainment</button>
-          <button class="category-btn" data-category="Events">Events</button>
-        </nav>
-      </div>
-    </aside>
+    <div class="sidebar-section">
+      <div class="section-title">Categories</div>
+      <nav id="categoryMenu" class="category-list">
+        <button class="category-btn active" data-category="All">Latest</button>
+        <button class="category-btn" data-category="Travel">Travel</button>
+        <button class="category-btn" data-category="Food & Recipes">Food & Recipes</button>
+        <button class="category-btn" data-category="Health & Wellness">Health & Wellness</button>
+        <button class="category-btn" data-category="Study & Tips">Study & Tips</button>
+        <button class="category-btn" data-category="Entertainment">Entertainment</button>
+        <button class="category-btn" data-category="Events">Events</button>
+      </nav>
+    </div>
+  </aside>
 
+  <main class="main">
 
-<main class="main">
-
-<div class="edit-profile-modal" id="editPopup">
-    <div class="modal-content">
+    <div class="edit-profile-modal" id="editPopup">
+      <div class="modal-content">
         <div class="modal-header-top">
-            <i class="fas fa-times close-icon" id="closePopupBtnAlt"></i> 
-            <h2>Edit Profile</h2>
+          <i class="fas fa-times close-icon" id="closePopupBtnAlt"></i>
+          <h2>Edit Profile</h2>
         </div>
 
         <div class="header" id="header">
-            <div class="profile-pic-container">
-                <img id="profile-pic" src="images/default-profile.png" alt="Profile Picture">
-                <input type="file" id="upload" accept="image/*" hidden>
-                <label for="upload" class="upload-icon">+</label>
-            </div>
+          <div class="profile-pic-container">
+            <img id="profile-pic" src="images/default-profile.png" alt="Profile Picture">
+            <input type="file" id="upload" accept="image/*" hidden>
+            <label for="upload" class="upload-icon">+</label>
+          </div>
         </div>
 
         <div class="form">
-            <label>Display Name</label>
-            <input type="text" id="nameInput" placeholder="Display Name">
+          <label>Display Name</label>
+          <input type="text" id="nameInput" placeholder="Display Name">
 
-            <label>Username</label>
-            <input type="text" id="usernameInput" placeholder="@username">
+          <label>Username</label>
+          <input type="text" id="usernameInput" placeholder="@username">
 
-            <label>Bio</label>
-            <textarea id="bioInput" placeholder="Write your bio..."></textarea>
+          <label>Bio</label>
+          <textarea id="bioInput" placeholder="Write your bio..."></textarea>
 
-            <div class="header-control-row">
-                <label for="coverColor">Edit Header Color:</label>
-                <input type="color" id="coverColor" value="#d6a925">
-            </div>
+          <div class="header-control-row">
+            <label for="coverColor">Edit Header Color:</label>
+            <input type="color" id="coverColor" value="#d6a925">
+          </div>
 
-            <!-- Move Save button here -->
-            <div class="buttons">
-                <button id="saveProfileBtn" class="save">Save</button>
-            </div>
+          <div class="buttons">
+            <button id="saveProfileBtn" class="save">Save</button>
+          </div>
         </div>
+      </div>
     </div>
+
+    <div class="write-post">
+      <textarea id="postText" placeholder="What's on your mind?"></textarea>
+
+      <div class="category-label">Add Category (Optional)</div>
+      <div class="category-buttons">
+        <button type="button" class="cat-btn">Lifestyle</button>
+        <button type="button" class="cat-btn">Travel</button>
+        <button type="button" class="cat-btn">Food & Recipes</button>
+        <button type="button" class="cat-btn">Health & Wellness</button>
+        <button type="button" class="cat-btn">Study Tips</button>
+        <button type="button" class="cat-btn">Entertainment</button>
+        <button type="button" class="cat-btn">Events</button>
+        <button type="button" class="cat-btn">Other</button>
+      </div>
+
+      <div class="post-actions">
+        <label for="imageUpload">
+          <img src="images/upload.png" alt="Upload" class="upload-icon">
+        </label>
+        <input type="file" id="imageUpload" accept="image/*">
+        <button class="post-btn" id="submitPost">Post</button>
+      </div>
+
+      <div class="image-preview" id="imagePreview"></div>
+    </div>
+
+    <div id="postsContainer" class="user-posts"></div>
+
+  </main>
 </div>
 
-
-<div class="write-post">
-  <textarea id="postText" placeholder="What's on your mind?"></textarea>
-  
-  <!-- Add this new category section -->
-  <div class="category-label">Add Category (Optional)</div>
-  <div class="category-buttons">
-    <button type="button" class="cat-btn">Lifestyle</button>
-    <button type="button" class="cat-btn">Travel</button>
-    <button type="button" class="cat-btn">Food & Recipes</button>
-    <button type="button" class="cat-btn">Health & Wellness</button>
-    <button type="button" class="cat-btn">Study Tips</button>
-    <button type="button" class="cat-btn">Entertainment</button>
-    <button type="button" class="cat-btn">Events</button>
-    <button type="button" class="cat-btn">Other</button>
+<footer>
+  <div class="footer-col footer-col-first">
+      <div class="footer-logo">
+          <img src="images/ThinkletInverted.png" alt="Thinklet Icon">
+      </div>
+      <div class="footer-text">
+          <div>
+              <h4 class="footer-title">Thinklet</h4>
+              <p class="footer-subtitle">Share ideas, Inspire Minds</p>
+          </div>
+          <div class="footer-links">
+              <a href="https://www.facebook.com/profile.php?id=61584196506713"><i class="fab fa-facebook"></i> Thinklet</a>
+              <a href="https://x.com/ReservistD27683">𝕏 @thinklet</a>
+          </div>
+      </div>
   </div>
-  
-  <div class="post-actions">
-    <label for="imageUpload">
-      <img src="images/upload.png" alt="Upload" class="upload-icon">
-    </label>
-    <input type="file" id="imageUpload" accept="image/*">
-    <button class="post-btn" id="submitPost">Post</button>
+
+  <div class="footer-col">
+      <h4 class="footer-title">Contact Us</h4>
+      <div class="footer-links">
+          <a href="mailto:reservistdevelopment@gmail.com"><i class="fa-solid fa-envelope"></i> officialthinklet@gmail.com</a>
+          <a href="tel:+639123456789"><i class="fa-solid fa-phone"></i> 0912 345 6789</a>
+      </div>
   </div>
-  <div class="image-preview" id="imagePreview"></div>
-</div>
 
-<div id="postsContainer" class="user-posts"></div>
+  <div class="footer-col">
+      <h4 class="footer-title">Data Protection</h4>
+      <div class="footer-links">
+          <a href="privacypolicy.html">Privacy Policy</a>
+      </div>
+  </div>
 
-    <footer>
-        <div class="footer-col footer-col-first">
-            <div class="footer-logo">
-                <img src="images/ThinkletInverted.png" alt="Thinklet Icon">
-            </div>
-            <div class="footer-text">
-                <div>
-                    <h4 class="footer-title">Thinklet</h4>
-                    <p class="footer-subtitle">Share ideas, Inspire Minds</p>
-                </div>
-                <div class="footer-links">
-                    <a href="https://www.facebook.com/profile.php?id=61584196506713"><i class="fab fa-facebook"></i> Thinklet</a>
-                    <a href="https://x.com/ReservistD27683">𝕏 @thinklet</a>
-                </div>
-            </div>
-        </div>
-        <div class="footer-col">
-            <h4 class="footer-title">Contact Us</h4>
-            <div class="footer-links">
-                <a href="mailto:reservistdevelopment@gmail.com"><i class="fa-solid fa-envelope"></i> officialthinklet@gmail.com</a>            
-                <a href="tel:+639123456789"><i class="fa-solid fa-phone"></i> 0912 345 6789</a>           
-            </div>
-        </div>
-        <div class="footer-col">
-            <h4 class="footer-title">Data Protection</h4>
-            <div class="footer-links">
-                <a href="privacypolicy.html">Privacy Policy</a>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            © 2025 Thinklet. All Rights Reserved.
-        </div>
-    </footer>
+  <div class="footer-bottom">
+      © 2025 Thinklet. All Rights Reserved.
+  </div>
+</footer>
 
-</main>
+</body>
+</html>
 
 
 <script>
