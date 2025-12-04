@@ -290,27 +290,59 @@ header {
   resize: none;
 }
 
-.post-actions {
+/* Container for the Icon + Button + Text */
+.image-upload-ui {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-top: 10px;
+  gap: 12px;           /* Space between icon and text */
+  margin-top: 15px;
+  padding: 0 5px;
 }
 
-.post-actions input[type="file"] {
-  display: none;
+/* The Big Picture Icon */
+.upload-icon-wrapper svg {
+  width: 32px;
+  height: 32px;
+  color: #1c1e21;      /* Dark gray/black icon color */
 }
 
-.upload-icon {
-  width: 25px;
+/* Wrapper for the button and helper text */
+.upload-text-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* The "Add Images" Pill Button */
+.add-images-btn {
+  background-color: #FFFFFF; /* Standard social media light gray */
+  color: #050505;
+  font-size: 15px;
+  font-weight: 200;
+  padding: 6px 12px;
+  border-radius: 10px;    
+  border: solid rgb(167, 167, 167) 1px;   /* Makes it pill-shaped */
   cursor: pointer;
-  opacity: 0.7;
-  transition: 0.2s;
-  margin-right: 1180px;
+  transition: background 0.2s;
+  display: inline-block;
 }
 
-.upload-icon:hover {
-  opacity: 1;
+.add-images-btn:hover {
+  background-color: #d8dadf;
+}
+
+/* The "Limit is 4..." text */
+.limit-text {
+  font-size: 12px;
+  color: #65676b; /* Muted text color */
+  margin-top: 2px;
+}
+
+/* Container for the Post button to keep it right-aligned */
+.post-actions-row {
+  display: flex;
+  justify-content: flex-end; /* Pushes button to the right */
+  margin-top: 15px;
 }
 
 .image-preview {
@@ -319,9 +351,11 @@ header {
 
 .image-preview img {
   width: 100%;
-  max-height: 250px;
-  object-fit: cover;
   border-radius: 8px;
+  max-width: 100%;
+  max-height: 300px;
+  object-fit: contain; /* Ensures the full image fits without cropping */
+  display: block;
 }
 
 .post-btn {
@@ -404,6 +438,12 @@ header {
   width: 100%;
   border-radius: 6px;
   margin-top: 10px;
+  max-width: 500px; /* Adjust as needed; e.g., 100% for full-width, or 300px for smaller */
+  max-height: 400px; /* Prevents excessive height */
+  width: 100%; /* Makes it responsive within the max */
+  height: auto; /* Maintains aspect ratio */
+  object-fit: contain; /* Shows full image without cropping; change to 'cover' if cropping is okay */
+  display: block; /* Removes default inline spacing */
 }
 
 .like-comment {
@@ -476,7 +516,7 @@ header {
 
 .modal-content {
   background: white;
-  border-radius: 10px;
+  border: solid black 1px;
   padding: 20px;
   width: 90%;
   max-width: 400px;
@@ -496,17 +536,14 @@ header {
 }
 
 .profile-pic-container {
-  position: absolute;
-  bottom: -25px; /* This will now work correctly */
+  position: relative;
+  bottom: -65px; /* This will now work correctly */
   left: 20px;
-
-  /* Keep your intended styling */
   transform: none;
   width: 80px;
   height: 80px;
   border-radius: 50%;
   background-color: #ddd;
-  overflow: hidden;
 }
 
 .profile-pic-container img {
@@ -516,6 +553,24 @@ header {
   border: 4px solid white;
   object-fit: cover;
   display: block;
+}
+
+.profile-upload-icon {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background-color: white;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  text-align: center;
+  line-height: 24px;
+  font-weight: bold;
+  cursor: pointer;
+  border: 1px solid #ccc;
+  font-size: 16px;
+  color: black;
+  z-index: 10;
 }
 
 .upload-icon {
@@ -588,7 +643,6 @@ textarea {
 /* Adjust the modal content padding so the new header fits */
 .modal-content {
     padding: 0; /* Remove padding from the content wrapper */
-    border-radius: 10px;
 }
 
 /* Style for the thin gray bar at the very top */
@@ -596,85 +650,118 @@ textarea {
     display: flex;
     align-items: center;
     padding: 10px 15px;
-    background-color: #f7f7f7; /* Light gray background */
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
-    border-bottom: 1px solid #ddd;
+    background-color: #c8c8c8; /* Light gray background */
+    border-bottom: 1px solid #000000;
     box-shadow: 0 0 5px rgba(0, 0, 0, 0.05); /* Subtle shadow */
 }
 
 .modal-header-top h2 {
     font-size: 18px;
-    font-weight: 700;
+    font-weight: 500;
     margin: 0;
-    color: #333;
-    /* Center the title by pushing space around it */
+    color: #000000;
     flex-grow: 1; 
     text-align: left;
-    /* Compensate for the margin on the close icon */
     transform: translateX(10px); 
 }
 
+/* Layout for the row: Label Left, Input Right */
 .edit-profile-modal .form .header-control-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 20px;
-    margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* Pushes items to edges */
+  margin-top: 15px;
+  margin-bottom: 20px;
 }
 
+/* Fix the label margins so it sits centered vertically */
 .edit-profile-modal .form .header-control-row label {
-    margin-bottom: 0;
-    margin-right: 10px;
-    flex-shrink: 0;
+  margin: 0; /* Removes the default margin-top from .form label */
+  font-weight: 600;
 }
 
+/* === CUSTOM COLOR INPUT STYLING === */
+/* This overrides the default 'width: 100%' and standard look */
 .edit-profile-modal .form #coverColor {
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    border: 1px solid #ccc;
-    cursor: pointer;
-    border-radius: 4px;
-    flex-shrink: 0;
-    transform: translateY(2px);
+  appearance: none;
+  -webkit-appearance: none;
+  width: 70px;          /* Size of the square */
+  height: 30px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;       /* Prevents it from getting squished */
 }
 
+
+/* 1. Force the Label to the Left and Input to the Right */
+.edit-profile-modal .form .header-control-row {
+  display: flex;
+  justify-content: space-between; /* Pushes label left, input right */
+  align-items: center;
+  width: 100%;
+  margin-top: 15px;
+  margin-bottom: 20px; /* Space between the color row and the save button */
+}
+
+/* 2. Turn the default Color Input into a clean Square */
+.edit-profile-modal .form #coverColor {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 70px;          /* Size of the square */
+  height: 30px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Remove the default grey border/padding inside Chrome/Safari */
 .edit-profile-modal .form #coverColor::-webkit-color-swatch-wrapper {
-    padding: 0;
+  padding: 0;
 }
+
+/* Round the corners of the color square */
 .edit-profile-modal .form #coverColor::-webkit-color-swatch {
-    border: none;
-    border-radius: 4px;
-}
-.edit-profile-modal .form #coverColor::-moz-color-swatch {
-    border: none;
-    border-radius: 4px;
+  border: none;
+  border-radius: 6px;
 }
 
-.edit-profile-modal .form .header-control-row .buttons {
-    margin: 0;
-    flex-grow: 1;
-    display: flex;
-    justify-content: flex-end;
+/* 3. Ensure the Save button sits in its own row */
+.edit-profile-modal .form .buttons {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-start; /* Aligns button to the left (like image_65759f) */
 }
 
-.edit-profile-modal .form .header-control-row .save {
-    min-width: 80px;
-    height: 40px;
-    color:#000;
-  border: solid 2px;
-  border-color: #000;
-  background-color: #ffc107;
+.edit-profile-modal .form .save {
+  background-color: #d6a925;
+  color: #000;
+  padding: 8px 24px;
+  border: solid black 1px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+
+/* 4. Save Button Styling (to match the image) */
+.save-button {
+  background-color: #d6a925;   /* The gold/yellow color */
+  color: white;
+  border: none;
+  padding: 8px 24px;
+  font-size: 16px;
+  font-weight: bold;
+  border-radius: 4px;
+  cursor: pointer;
 }
 
 /* Style for the close/X icon */
 .modal-header-top .close-icon {
     font-size: 20px;
-    color: #666;
+    color: #000000;
     cursor: pointer;
     transition: color 0.2s;
     z-index: 10; /* Ensure it's clickable */
