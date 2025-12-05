@@ -327,64 +327,1095 @@ footer {
 
 
 
-/* === Responsive Design === */
-@media (max-width: 850px) {
+/* === General Page Style === */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+body {
+  background: #f7f9fc;
+  color: #333;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* === Header === */
+.header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 15px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #E3E3E3;
+  backdrop-filter: blur(10px);
+  z-index: 10;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-left h1 {
+  font-size: 30px;
+  color: #000000;
+}
+
+.header-logo {
+  width: 50px;
+  height: auto;
+}
+
+.login-btn {
+  background: #ffc107;
+  color: rgb(0, 0, 0);
+  text-decoration: none;
+  padding: 10px 25px;
+  border-radius: 5px;
+  border: 1.5px solid black;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.login-btn:hover {
+  background: #ffc107;
+  transform: scale(1.05);
+}
+
+/* === Container === */
 .container {
+  display: flex;
+  flex: 1;
+  min-height: 90vh;
+  margin-top: 200px;
+}
+
+/* === LEFT SIDE (Background + Logo Section) === */
+.left {
+  flex: 1;
+  background: url("Design.png") center/cover no-repeat;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: left;
+  padding: 50px;
+  color: #f9fbfd;
+  margin-top: 200px;
+}
+
+/* Optional dark overlay for better text contrast */
+
+.logo-area {
+  display: flex;               
+  align-items: center;          
+  gap: 15px;     
+  margin-top: 100px;               
+}
+
+.logo {
+  width: 100px;                  /* adjust size as needed */
+  height: auto;
+  margin-top: 200px;
+}
+
+.text-content h1 {
+  margin: 0;
+  font-size: 70px;
+  color: black;
+  font-weight: 750;
+}
+
+.text-content p {
+  margin-top: 10px;
+  margin-left: 10px;
+  color: #000;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.logo-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;              /* space between logo and text */
+  text-decoration: none;  /* remove underline */
+  color: inherit;         /* keep original text color */
+}
+
+.logo-link:hover {
+  opacity: 0.9;           /* optional hover effect (slight fade) */
+}
+
+.logo-text {
+  margin: 0;              /* keep alignment */
+  font-size: inherit;     /* keeps your original text size */
+}
+
+.header-logo {
+  cursor: pointer;
+}
+
+/* === RIGHT SIDE (Form Section) === */
+.right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f9fbfd;
+  padding: 40px;
+}
+
+.form-box {
+  width: 100%;
+  max-width: 380px;
+  background: #ffffff;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+  margin-top: 75px;
+}
+
+.form-box h2 {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #000000;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #333;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 18px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1em;
+  transition: 0.3s;
+}
+
+input:focus {
+  border-color: #0078ff;
+  outline: none;
+  box-shadow: 0 0 4px #0078ff80;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  background: #000000;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #0078ff;
+}
+
+.login-text {
+  text-align: center;
+  margin-top: 12px;
+  font-size: 0.95em;
+}
+
+.login-text a {
+  color: #0078ff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.login-text a:hover {
+  text-decoration: underline;
+}
+
+/* ===== FOOTER ===== */
+footer {
+    background-color: #1D1B20;
+    color: white;
+    padding: 15px;
+    padding-top: 30px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 40px;
+}
+
+.footer-col {
+    display: flex;
     flex-direction: column;
-    /* FIX: ADD this padding to push the stacked content down */
-    padding-top: 80px; 
-    /* The 80px should match the height of your fixed header plus a little extra spacing. */
+}
+
+.footer-title {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 23px;
+}
+
+.footer-col-first {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.footer-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.footer-text > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 15px;
+}
+
+.footer-col-first .footer-title {
+    margin-bottom: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+}
+
+.footer-logo {
+    width: 50px;        
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.footer-logo {
+    width: 50px;        
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.footer-logo img {
+    width: 100%;
+    height: auto;       
+    object-fit: contain;
+}
+
+.footer-subtitle {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 15px;
+}
+
+.footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.footer-links a,
+.footer-links p {
+    font-size: 14px;
+    color: #ccc;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.footer-links a:hover {
+    color: #ffc107;
+}
+
+.footer-bottom {
+    grid-column: 1 / -1;
+    border-top: 1px solid #444;
+    padding-top: 20px;
+    margin-top: 20px;
+    text-align: center;
+    font-size: 12px;
+    color: #888;
+}
+
+@media (max-width: 780px) {
+
+  /* --- Header --- */
+  /* === General Page Style === */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+body {
+  background: #f7f9fc;
+  color: #333;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* === Header === */
+.header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 15px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #E3E3E3;
+  backdrop-filter: blur(10px);
+  z-index: 10;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-left h1 {
+  font-size: 30px;
+  color: #000000;
+}
+
+.header-logo {
+  width: 50px;
+  height: auto;
+}
+
+.login-btn {
+  background: #ffc107;
+  color: rgb(0, 0, 0);
+  text-decoration: none;
+  padding: 10px 25px;
+  border-radius: 5px;
+  border: 1.5px solid black;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.login-btn:hover {
+  background: #ffc107;
+  transform: scale(1.05);
+}
+
+
+/* === Container === */
+.container {
+  display: flex;
+  flex: 1;
+  min-height: 90vh;
+}
+
+/* === LEFT SIDE (Background + Logo Section) === */
+.left {
+  flex: 1;
+  background: url("Design.png") center/cover no-repeat;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: left;
+  padding: 50px;
+  color: #f9fbfd;
+}
+
+/* Optional dark overlay for better text contrast */
+
+.logo-area {
+  display: flex;               
+  align-items: center;          
+  gap: 15px;                    
+}
+
+.logo {
+  width: 100px;                  /* adjust size as needed */
+  height: auto;
+}
+
+.text-content h1 {
+  margin: 0;
+  font-size: 70px;
+  color: black;
+  font-weight: 750;
+}
+
+.text-content p {
+  margin-top: 10px;
+  margin-left: 10px;
+  color: #000;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.logo-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;              /* space between logo and text */
+  text-decoration: none;  /* remove underline */
+  color: inherit;         /* keep original text color */
+}
+
+.logo-link:hover {
+  opacity: 0.9;           /* optional hover effect (slight fade) */
+}
+
+.logo-text {
+  margin: 0;              /* keep alignment */
+  font-size: inherit;     /* keeps your original text size */
+}
+
+.header-logo {
+  cursor: pointer;
+}
+
+
+
+/* === RIGHT SIDE (Form Section) === */
+.right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f9fbfd;
+  padding: 40px;
+}
+
+.form-box {
+  width: 100%;
+  max-width: 380px;
+  background: #ffffff;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+  margin-top: 75px;
+}
+
+.form-box h2 {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #000000;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #333;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 18px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1em;
+  transition: 0.3s;
+}
+
+input:focus {
+  border-color: #0078ff;
+  outline: none;
+  box-shadow: 0 0 4px #0078ff80;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  background: #000000;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #0078ff;
+}
+
+.login-text {
+  text-align: center;
+  margin-top: 12px;
+  font-size: 0.95em;
+}
+
+.login-text a {
+  color: #0078ff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.login-text a:hover {
+  text-decoration: underline;
+}
+
+/* ===== FOOTER ===== */
+footer {
+    background-color: #1D1B20;
+    color: white;
+    padding: 15px;
+    padding-top: 30px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 40px;
+}
+
+.footer-col {
+    display: flex;
+    flex-direction: column;
+}
+
+.footer-title {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 23px;
+}
+
+.footer-col-first {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.footer-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.footer-text > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 15px;
+}
+
+.footer-col-first .footer-title {
+    margin-bottom: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+}
+
+.footer-logo {
+    width: 50px;        
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.footer-logo {
+    width: 50px;        
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.footer-logo img {
+    width: 100%;
+    height: auto;       
+    object-fit: contain;
+}
+
+
+.footer-subtitle {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 15px;
+}
+
+.footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.footer-links a,
+.footer-links p {
+    font-size: 14px;
+    color: #ccc;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.footer-links a:hover {
+    color: #ffc107;
+}
+
+.footer-bottom {
+    grid-column: 1 / -1;
+    border-top: 1px solid #444;
+    padding-top: 20px;
+    margin-top: 20px;
+    text-align: center;
+    font-size: 12px;
+    color: #888;
+}
+
+
+
+/* === General Page Style === */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+body {
+  background: #f7f9fc;
+  color: #333;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* === Header === */
+.header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 15px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #E3E3E3;
+  backdrop-filter: blur(10px);
+  z-index: 10;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-left h1 {
+  font-size: 30px;
+  color: #000000;
+}
+
+.header-logo {
+  width: 50px;
+  height: auto;
+}
+
+.login-btn {
+  background: #ffc107;
+  color: rgb(0, 0, 0);
+  text-decoration: none;
+  padding: 10px 25px;
+  border-radius: 5px;
+  border: 1.5px solid black;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.login-btn:hover {
+  background: #ffc107;
+  transform: scale(1.05);
+}
+
+/* === Container === */
+.container {
+  display: flex;
+  flex: 1;
+  min-height: 90vh;
+  margin-top: 200px;
+}
+
+/* === LEFT SIDE (Background + Logo Section) === */
+.left {
+  flex: 1;
+  background: url("Design.png") center/cover no-repeat;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: left;
+  padding: 50px;
+  color: #f9fbfd;
+  margin-top: 200px;
+}
+
+/* Optional dark overlay for better text contrast */
+
+.logo-area {
+  display: flex;               
+  align-items: center;          
+  gap: 15px;     
+  margin-top: 100px;               
+}
+
+.logo {
+  width: 100px;                  /* adjust size as needed */
+  height: auto;
+  margin-top: 200px;
+}
+
+.text-content h1 {
+  margin: 0;
+  font-size: 70px;
+  color: black;
+  font-weight: 750;
+}
+
+.text-content p {
+  margin-top: 10px;
+  margin-left: 10px;
+  color: #000;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.logo-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;              /* space between logo and text */
+  text-decoration: none;  /* remove underline */
+  color: inherit;         /* keep original text color */
+}
+
+.logo-link:hover {
+  opacity: 0.9;           /* optional hover effect (slight fade) */
+}
+
+.logo-text {
+  margin: 0;              /* keep alignment */
+  font-size: inherit;     /* keeps your original text size */
+}
+
+.header-logo {
+  cursor: pointer;
+}
+
+/* === RIGHT SIDE (Form Section) === */
+.right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f9fbfd;
+  padding: 40px;
+}
+
+.form-box {
+  width: 100%;
+  max-width: 380px;
+  background: #ffffff;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+  margin-top: 75px;
+}
+
+.form-box h2 {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #000000;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #333;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 18px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1em;
+  transition: 0.3s;
+}
+
+input:focus {
+  border-color: #0078ff;
+  outline: none;
+  box-shadow: 0 0 4px #0078ff80;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  background: #000000;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #0078ff;
+}
+
+.login-text {
+  text-align: center;
+  margin-top: 12px;
+  font-size: 0.95em;
+}
+
+.login-text a {
+  color: #0078ff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.login-text a:hover {
+  text-decoration: underline;
+}
+
+/* ===== FOOTER ===== */
+footer {
+    background-color: #1D1B20;
+    color: white;
+    padding: 15px;
+    padding-top: 30px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 40px;
+}
+
+.footer-col {
+    display: flex;
+    flex-direction: column;
+}
+
+.footer-title {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 23px;
+}
+
+.footer-col-first {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.footer-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.footer-text > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 15px;
+}
+
+.footer-col-first .footer-title {
+    margin-bottom: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+}
+
+.footer-logo {
+    width: 50px;        
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.footer-logo {
+    width: 50px;        
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.footer-logo img {
+    width: 100%;
+    height: auto;       
+    object-fit: contain;
+}
+
+.footer-subtitle {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 15px;
+}
+
+.footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.footer-links a,
+.footer-links p {
+    font-size: 14px;
+    color: #ccc;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.footer-links a:hover {
+    color: #ffc107;
+}
+
+.footer-bottom {
+    grid-column: 1 / -1;
+    border-top: 1px solid #444;
+    padding-top: 20px;
+    margin-top: 20px;
+    text-align: center;
+    font-size: 12px;
+    color: #888;
+}
+
+@media (max-width: 780px) {
+
+  .header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 70px;
+    padding: 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #E3E3E3;
+    z-index: 100;
   }
 
+  /* --- Container --- */
+  .container {
+    display: flex;
+    flex-direction: column;
+    margin-top: 70px; /* same as header height */
+    width: 100%;
+  }
+
+  /* --- Left Section --- */
   .left {
-    /* Keep padding if you need it, or remove/reduce if it looks better */
-    padding: 30px; 
-  }
-
-  .logo-area h1 {
-    font-size: 2.3em;
-  }
-
-  .right {
+    width: 100%;
+    min-height: 300px;
     padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* center vertically */
+    align-items: center;
+    text-align: center;
+    margin-top: 0; /* remove large top margin */
+  }
+
+  .left-inner {
+    transform: scale(0.6);
+    transform-origin: top center;
+    width: 100%;
+    margin-top: 0;
+  }
+
+  .logo-area, .logo, .text-content {
+    margin-top: 0; /* remove extra spacing */
+  }
+
+  .text-content h1 {
+    font-size: 32px !important;
+    margin: 10px 0 5px 0;
+  }
+
+  .text-content p {
+    font-size: 13px !important;
+    margin: 0;
+  }
+
+  /* --- Right Section (Form) --- */
+  .right {
+    width: 100%;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
   }
 
   .form-box {
-    box-shadow: none;
+    width: 100%;
+    max-width: 100%;
     padding: 30px;
-    /* Ensure no margin-top remains here either */
+    margin-top: 0;
+    box-shadow: none;
+    border-radius: 12px;
   }
-
-    footer {
+  
+  /* --- Footer --- */
+  footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 15px;
+    text-align: center;
     background-color: #1D1B20;
     color: white;
-    padding: 15px 15px; /* Smaller padding */
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px; /* Smaller gap */
-    flex-wrap: wrap; /* Allow wrapping if needed */
-    text-align: center; /* Center all text in footer */
   }
 
   .footer-col {
     display: flex;
     flex-direction: column;
-    max-width: 150px; /* Smaller max-width for better alignment */
-    flex: 1; /* Allow flexing to fit */
-    text-align: center; /* Center text in columns */
+    align-items: center;
+    gap: 10px;
   }
 
   .footer-col-first {
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 10px; /* Smaller gap */
-    justify-content: center; /* Center the logo and text */
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
   }
 
   .footer-logo {
-    width: 50px; /* Even smaller logo */
+    width: 50px;
     height: 50px;
   }
 
@@ -394,34 +1425,29 @@ footer {
   }
 
   .footer-title {
-    font-size: 16px; /* Smaller font */
+    font-size: 16px;
     font-weight: 700;
     margin-bottom: 5px;
-    align-self: center;
   }
 
   .footer-subtitle {
-    font-size: 11px; /* Smaller font */
+    font-size: 11px;
     color: #bbbbbb;
     margin-top: 3px;
-    gap: 5px;
-    align-self: center;
-
   }
 
   .footer-links {
     display: flex;
     flex-direction: column;
-    gap: 5px; /* Very tight gap for closer spacing between email and phone */
-    margin-top: 8px;
+    gap: 5px;
   }
 
   .footer-links a,
   .footer-links p {
-    font-size: 11px; /* Smaller font */
+    font-size: 11px;
     color: #ccc;
     text-decoration: none;
-    margin: 0; /* Ensure no extra margins */
+    margin: 0;
   }
 
   .footer-links a:hover {
@@ -433,9 +1459,83 @@ footer {
     border-top: 1px solid #444;
     padding-top: 15px;
     margin-top: 15px;
-    text-align: center;
-    font-size: 10px; /* Smaller font */
+    font-size: 10px;
     color: #888;
   }
 }
 
+
+  /* --- Footer --- */
+  footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 15px;
+    text-align: center;
+    background-color: #1D1B20;
+    color: white;
+  }
+
+  .footer-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .footer-col-first {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .footer-logo {
+    width: 50px;
+    height: 50px;
+  }
+
+  .footer-logo img {
+    width: 100%;
+    height: auto;
+  }
+
+  .footer-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+
+  .footer-subtitle {
+    font-size: 11px;
+    color: #bbbbbb;
+    margin-top: 3px;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .footer-links a,
+  .footer-links p {
+    font-size: 11px;
+    color: #ccc;
+    text-decoration: none;
+    margin: 0;
+  }
+
+  .footer-links a:hover {
+    color: #ffc107;
+  }
+
+  .footer-bottom {
+    width: 100%;
+    border-top: 1px solid #444;
+    padding-top: 15px;
+    margin-top: 15px;
+    font-size: 10px;
+    color: #888;
+  }
+}

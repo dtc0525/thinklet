@@ -58,15 +58,36 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   console.log("Current user:", currentUser ? currentUser.displayName : "None");
+  
+  // Migrate old comments (text-only) to new format {userId, text}
+  migrateCommentsToObjects();
+
   addConstantPost();
   loadPostsFromStorage();
 });
 
-//search
+// =====================================================
+// Migrate old comments to {userId, text} format
+// =====================================================
+function migrateCommentsToObjects() {
+  const users = readUsers();
+  let updated = false;
 
-const searchInput = document.getElementById("searchInput");
-if (searchInput) {
-  searchInput.addEventListener("input", runSearch);
+  Object.values(users).forEach(user => {
+    if (!user.posts) return;
+    user.posts.forEach(post => {
+      if (!post.comments) return;
+      post.comments = post.comments.map(c => {
+        if (typeof c === 'string') {
+          updated = true;
+          return { userId: 'thinklet_admin', text: c }; // fallback user for old comments
+        }
+        return c;
+      });
+    });
+  });
+
+  if (updated) writeUsers(users);
 }
 
 // =====================================================
@@ -325,21 +346,24 @@ function displayPost(post) {
   const isOwnPost = post.userId === getCurrentId();
   const timeAgo = getTimeAgo(new Date(post.timestamp));
 
-  // Images HTML - Display all images
+  // Images HTML
   let imgHTML = "";
   if (post.images && post.images.length > 0) {
     imgHTML = `<div class="post-image">
       ${post.images.map(img => `<img src="${img}" alt="Post image">`).join("")}
     </div>`;
   } else if (post.image) {
-    // Fallback for old format with single image
     imgHTML = `<div class="post-image"><img src="${post.image}" alt="Post image"></div>`;
   }
 
-  // Comments HTML
+  // Comments HTML - show username
   let commentHTML = "";
   if (post.comments && post.comments.length > 0) {
-    commentHTML = post.comments.map(c => `<div class="comment">${c}</div>`).join("");
+    commentHTML = post.comments.map(c => {
+      const commenter = getUser(c.userId);
+      const username = commenter ? `@${commenter.id}` : '@unknown';
+      return `<div class="comment"><strong>${username}</strong>: ${c.text}</div>`;
+    }).join("");
   }
 
   postEl.innerHTML = `
@@ -448,13 +472,14 @@ function likePost(userId, postIndex) {
 // =====================================================
 // Add Comment
 // =====================================================
-function addComment(userId, postIndex, comment) {
+function addComment(userId, postIndex, commentText) {
   const users = readUsers();
   if (!users[userId]?.posts?.[postIndex]) return;
 
   const post = users[userId].posts[postIndex];
   if (!post.comments) post.comments = [];
-  post.comments.push(comment);
+
+  post.comments.push({ userId: getCurrentId(), text: commentText });
 
   writeUsers(users);
 }
@@ -509,7 +534,6 @@ function getTimeAgo(date) {
   
   return "Just now";
 }
-
 
 // =====================================================
 // Search Functionality (Added)
@@ -570,20 +594,19 @@ document.addEventListener('click', (e) => {
   }
 });
 
-//toggle sidebar
-
+// =====================================================
+// Toggle Sidebar
+// =====================================================
 const logoToggle = document.getElementById("logoToggle");
 const sidebar = document.querySelector("aside.sidebar");
 
 logoToggle.addEventListener("click", (e) => {
-  // Only toggle on mobile
   if (window.innerWidth <= 768) {
     sidebar.classList.toggle("active");
-    e.stopPropagation(); // Prevent immediate close from document click
+    e.stopPropagation();
   }
 });
 
-// Close sidebar when clicking outside
 document.addEventListener("click", (e) => {
   if (!sidebar.contains(e.target) && !logoToggle.contains(e.target)) {
     sidebar.classList.remove("active");

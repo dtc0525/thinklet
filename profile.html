@@ -257,66 +257,96 @@ function loadCurrentProfile() {
 
   // Update followers count
   document.getElementById("followersCount").textContent = user.followers?.length || 0;
+
+  // ✅ Show Edit vs Follow button
+  const isOwnProfile = userId === getCurrentId();
+  const editBtn = document.getElementById("editProfileBtn");
+  const followBtn = document.getElementById("followBtn");
+
+  if (isOwnProfile) {
+    editBtn.style.display = "block";
+    followBtn.style.display = "none";
+  } else {
+    editBtn.style.display = "none";
+    followBtn.style.display = "block";
+
+    // Update follow/unfollow button text
+    const currentUser = getCurrentUser();
+    const isFollowing = currentUser?.following?.includes(userId) || false;
+    followBtn.textContent = isFollowing ? "Unfollow" : "Follow";
+  }
 }
+
+// Follow/Unfollow functionality
+document.getElementById("followBtn").addEventListener("click", () => {
+  const profileId = getProfileUserId();
+  const currentId = getCurrentId();
+  if (!profileId || !currentId) return;
+
+  const users = readUsers();
+  const currentUser = users[currentId];
+  const profileUser = users[profileId];
+
+  if (!currentUser || !profileUser) return;
+
+  currentUser.following = currentUser.following || [];
+  profileUser.followers = profileUser.followers || [];
+
+  if (currentUser.following.includes(profileId)) {
+    // Unfollow
+    currentUser.following = currentUser.following.filter(f => f !== profileId);
+    profileUser.followers = profileUser.followers.filter(f => f !== currentId);
+  } else {
+    // Follow
+    currentUser.following.push(profileId);
+    profileUser.followers.push(currentId);
+  }
+
+  writeUsers(users);
+  loadCurrentProfile();
+});
 
 // Edit profile functionality
 const editPopup = document.getElementById("editPopup");
-const cover = document.getElementById("cover"); // main profile header
+const cover = document.getElementById("cover");
 const headerColorInput = document.getElementById("coverColor");
-
-let originalCoverColor = ''; // <-- NEW
+let originalCoverColor = '';
 
 // Open modal (only if viewing own profile)
 document.getElementById("editProfileBtn").onclick = () => {
-  if (getProfileUserId() !== getCurrentId()) return; // Prevent editing others' profiles
+  if (getProfileUserId() !== getCurrentId()) return;
   editPopup.style.display = "flex";
 
-  // Load current user data into modal inputs
   const user = getCurrentUser();
   if (user) {
     document.querySelector(".edit-profile-modal input[placeholder='Display Name']").value = user.displayName || "";
     document.querySelector(".edit-profile-modal input[placeholder='@username']").value = user.id || "";
     document.querySelector(".edit-profile-modal textarea").value = user.bio || "";
     headerColorInput.value = user.coverColor || "#d6a925";
-    
-    // 💡 NEW: Load the current profile picture into the modal's preview area
     document.getElementById('profile-pic').src = user.profilePic || 'images/default-profile.png';
-    
-    // 💡 NEW: Store the current/original color
-    originalCoverColor = user.coverColor || '#f7c943'; 
-    
-    // Update modal header preview
+    originalCoverColor = user.coverColor || '#f7c943';
     document.querySelector(".edit-profile-modal .header").style.backgroundColor = headerColorInput.value;
   }
 };
 
 const accountSwitcher = document.getElementById('accountSwitcher');
-
 accountSwitcher.addEventListener('change', function() {
   if (this.value === "add_account") {
-    window.location.href = "login.html"; // or login.php
+    window.location.href = "login.html";
   }
 });
 
-// Function to handle closing the modal (used by the 'X' icon)
+// Close modal
 function closeEditModal() {
   editPopup.style.display = "none";
-  // This line performs the "Cancel" action: reverting the live color preview
-  if (typeof originalCoverColor !== '') {
-    cover.style.backgroundColor = originalCoverColor;
-  }
+  cover.style.backgroundColor = originalCoverColor;
 }
-
-// Attach the close function to the new 'X' icon
 document.getElementById("closePopupBtnAlt").onclick = closeEditModal;
 
 // Live header color preview
 headerColorInput.addEventListener("input", () => {
   const color = headerColorInput.value;
-  // Live preview in modal header
   document.querySelector(".edit-profile-modal .header").style.backgroundColor = color;
-  // 🗑️ DELETE: The problematic line below that changed the main profile color instantly.
-  // cover.style.backgroundColor = color; 
 });
 
 // Save profile
@@ -330,7 +360,6 @@ document.querySelector(".save").onclick = () => {
   const users = readUsers();
   const currentId = getCurrentId();
   if (!currentId || !users[currentId]) return;
-
   const user = users[currentId];
 
   const saveAndRefresh = (profilePicData) => {
@@ -339,12 +368,8 @@ document.querySelector(".save").onclick = () => {
     if (coverColor) user.coverColor = coverColor;
     if (profilePicData) user.profilePic = profilePicData;
 
-    // Handle username change
     if (username && username !== currentId) {
-      if (users[username]) {
-        alert('Username already taken');
-        return;
-      }
+      if (users[username]) { alert('Username already taken'); return; }
       user.id = username;
       users[username] = user;
       delete users[currentId];
@@ -357,7 +382,6 @@ document.querySelector(".save").onclick = () => {
     editPopup.style.display = "none";
   };
 
-  // Handle image upload if there is one
   if (imageFile) {
     const reader = new FileReader();
     reader.onload = e => saveAndRefresh(e.target.result);
@@ -367,20 +391,19 @@ document.querySelector(".save").onclick = () => {
   }
 };
 
-// Live profile picture preview in modal
+// Live profile picture preview
 document.getElementById('upload').addEventListener('change', function(event) {
   const file = event.target.files[0];
   if (file) {
     const reader = new FileReader();
     reader.onload = function(e) {
-      // Update the profile picture in the modal for live preview
       document.getElementById('profile-pic').src = e.target.result;
     };
     reader.readAsDataURL(file);
   }
 });
 
-// Post handling
+// Post handling (unchanged from original script)
 let selectedCategory = "Latest";
 let uploadedImage = "";
 
@@ -402,7 +425,7 @@ imageUpload.addEventListener("change", function() {
 // Post functions
 function toggleMenu(index) {
   const menu = document.getElementById(`menu-${index}`);
-  menu.classList.toggle('active'); // toggles CSS class
+  menu.classList.toggle('active');
 }
 
 function deletePost(userId, postTimestamp) {
@@ -444,7 +467,6 @@ function addComment(e, userId, postIndex) {
     
     const post = users[userId].posts[postIndex];
     if (!post.comments) post.comments = [];
-    // FIX: Store comments as objects with userId and text
     post.comments.push({ userId: getCurrentId(), text: commentText });
     
     writeUsers(users);
@@ -492,7 +514,7 @@ function loadPosts() {
   
   const users = readUsers();
   const selectedCategory = document.querySelector('.category-btn.active')?.textContent.trim() || 'Latest';
-  const profileUserId = getProfileUserId(); // Get the user whose profile we're viewing
+  const profileUserId = getProfileUserId();
   
   let allPosts = [];
   Object.values(users).forEach(user => {
@@ -508,20 +530,18 @@ function loadPosts() {
     }
   });
 
-  // Sort by date and filter by user and category
   allPosts.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
   const filteredPosts = allPosts.filter(post => 
-    post.userId === profileUserId && // Only posts from the profile user
+    post.userId === profileUserId &&
     (selectedCategory === "Latest" || post.category === selectedCategory)
   );
 
   container.innerHTML = "";
   
   filteredPosts.forEach((post, index) => {
-    // FIX: Find the correct index in the user's posts array (not filteredPosts index)
     const userPosts = users[post.userId]?.posts || [];
     const postIndexInUser = userPosts.findIndex(p => p.timestamp === post.timestamp);
-    if (postIndexInUser === -1) return; // Skip if not found (shouldn't happen)
+    if (postIndexInUser === -1) return;
     
     const postEl = document.createElement("div");
     postEl.classList.add("post");
@@ -544,9 +564,7 @@ function loadPosts() {
 
    ${isOwnPost ? `
   <div class="menu" id="menu-${index}">
-    <!-- Font Awesome vertical dots icon -->
     <i class="fas fa-ellipsis-h menu-icon" onclick="toggleMenu(${index})"></i>
-    <!-- FIX: Add delete button inside menu (visible on toggle via CSS) -->
     <button class="delete-btn" onclick="deletePost('${post.userId}', '${post.timestamp}')">Delete</button>
   </div>
 ` : ''}
@@ -562,7 +580,6 @@ function loadPosts() {
   </div>
   <div class="comments" id="comments-${index}" style="display:none;">
     ${post.comments?.map(c => {
-      // FIX: Display username with comment (fetch from users data)
       const commenter = users[c.userId];
       const username = commenter ? `@${commenter.id}` : '@unknown';
       return `<div class='comment'><strong>${username}</strong>: ${c.text}</div>`;
@@ -574,6 +591,7 @@ function loadPosts() {
     container.appendChild(postEl);
   });
 }
+
 function getTimeAgo(date) {
   const seconds = Math.floor((new Date() - date) / 1000);
   
@@ -595,21 +613,19 @@ function getTimeAgo(date) {
   return "Just now";
 }
 
-/* -------------------------------
-   ✅ Added: Logout, Switch, Search
---------------------------------*/
+// Account switcher, search, sidebar, categories, logo toggle (unchanged) ...
 document.getElementById("accountSwitcher").addEventListener("change", (e) => {
   const newUser = e.target.value;
   localStorage.setItem(LS_CURRENT, newUser);
-
   alert(`Switched login/register to @${newUser}`);
 })
+
 function refreshSwitcher() {
   const switcher = document.getElementById("accountSwitcher");
   const users = readUsers();
   const currentId = getCurrentId();
 
-  switcher.innerHTML = ""; // Clear existing options
+  switcher.innerHTML = "";
 
   Object.keys(users).forEach(id => {
     const option = document.createElement("option");
@@ -620,10 +636,8 @@ function refreshSwitcher() {
   });
 }
 
-// Call this once on page load
 document.addEventListener('DOMContentLoaded', refreshSwitcher);
 document.getElementById("searchInput").addEventListener("input", runSearch);
-
 
 function searchUsers(keyword) {
   const users = readUsers();
@@ -672,7 +686,6 @@ function runSearch() {
   resultBox.classList.add("active");
 }
 
-// Hide search results when clicking outside
 document.addEventListener('click', (e) => {
   const searchContainer = document.querySelector('.search-container');
   const results = document.getElementById("searchResults");
@@ -681,12 +694,9 @@ document.addEventListener('click', (e) => {
   }
 });
 
-
-// Initialize everything
 document.addEventListener('DOMContentLoaded', () => {
   loadCurrentProfile();
   
-  // Category filter setup
   document.querySelectorAll('.category-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
@@ -695,7 +705,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Category buttons for new posts
   document.querySelectorAll('.cat-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
@@ -711,20 +720,17 @@ const logoToggle = document.getElementById("logoToggle");
 const sidebar = document.querySelector("aside.sidebar");
 
 logoToggle.addEventListener("click", (e) => {
-  // Only toggle on mobile
   if (window.innerWidth <= 768) {
     sidebar.classList.toggle("active");
-    e.stopPropagation(); // Prevent immediate close from document click
+    e.stopPropagation();
   }
 });
 
-// Close sidebar when clicking outside
 document.addEventListener("click", (e) => {
   if (!sidebar.contains(e.target) && !logoToggle.contains(e.target)) {
     sidebar.classList.remove("active");
   }
 });
-
 
 </script>
 
