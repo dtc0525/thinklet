@@ -427,6 +427,26 @@ header {
   cursor: pointer;
   color: #666;
 }
+/* Hide the delete button by default */
+.menu .delete-btn {
+  display: none;
+  position: absolute; /* Position it as a dropdown */
+  top: 100%; /* Below the ellipsis icon */
+  right: 0;
+  background: white; /* Or match your theme */
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 8px 12px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  z-index: 10;
+  cursor: pointer;
+}
+
+/* Show the delete button only when the menu is active (clicked) */
+.menu.active .delete-btn {
+  display: block;
+}
+
 
 .post-text {
   margin-top: 10px;
@@ -1023,4 +1043,337 @@ footer {
         flex: 1;
         padding: 0;
     }
+}
+
+/* ===============================
+   MOBILE RESPONSIVE STYLES
+   =============================== */
+
+@media (max-width: 768px) {
+  body {
+    font-size: 14px; /* Smaller text for mobile readability */
+    padding: 0;
+    margin: 0;
+  }
+
+  /* Header: Stack logo, search, and nav vertically */
+  header {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .logo {
+    text-align: center;
+    font-size: 24px; /* Slightly smaller */
+  }
+
+  .logo-icon img {
+    width: 40px; /* Smaller logo */
+    height: 40px;
+  }
+
+  .search-container {
+    width: 100%;
+    margin: 0;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 10px 16px; /* Touch-friendly */
+  }
+
+  .nav-right {
+    justify-content: center;
+    gap: 15px;
+  }
+
+  .nav-right a {
+    font-size: 14px;
+  }
+
+  /* Profile Header: Stack elements vertically */
+  .profile-header {
+    flex-direction: column;
+    text-align: center;
+    padding: 20px;
+  }
+
+  .cover {
+    height: 150px; /* Shorter cover */
+  }
+
+  .profile-info {
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+  }
+
+  .profile-pic {
+    width: 100px;
+    height: 100px;
+    margin-top: -50px;
+  }
+
+  .profile-details {
+    width: 100%;
+    text-align: center;
+  }
+
+  .profile-meta {
+    justify-content: center;
+  }
+
+  .profile-actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .edit-btn, .follow-btn {
+    width: 100%;
+    max-width: 200px;
+    padding: 10px; /* Touch-friendly */
+  }
+
+  /* Layout: Hide sidebar by default, make main full-width */
+  .layout {
+    flex-direction: column;
+  }
+
+  aside.sidebar {
+    display: none; /* Hidden by default */
+    position: fixed; /* Overlay when shown */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #f3f3f3; /* Match body background */
+    z-index: 1000;
+    padding: 20px;
+    box-sizing: border-box;
+    overflow-y: auto;
+  }
+
+  aside.sidebar.active {
+    display: block; /* Show when toggled */
+  }
+
+  main.main {
+    width: 100%;
+    padding: 20px;
+  }
+
+  /* Hamburger Menu: Add a button to toggle sidebar */
+  .hamburger {
+    display: block !important; /* Show on mobile */
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    z-index: 1001;
+    color: #333;
+  }
+
+  /* Sidebar content adjustments */
+  .sidebar {
+    width: 100%; /* Full width when overlay */
+    padding: 20px;
+  }
+
+  .menu-list, .category-list {
+    margin-bottom: 20px;
+  }
+
+  .menu-item, .category-btn {
+    padding: 10px; /* Touch-friendly */
+  }
+
+  /* Write Post Form: Stack and resize */
+  .write-post {
+    padding: 15px;
+    margin: 0 10px 20px;
+  }
+
+  .write-post textarea {
+    height: 80px;
+  }
+
+  .category-buttons {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .cat-btn {
+    flex: 1 1 45%; /* Two per row */
+    min-width: 120px;
+    padding: 8px;
+  }
+
+  .image-upload-ui {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .add-images-btn {
+    padding: 8px 16px;
+  }
+
+  .post-actions-row {
+    justify-content: center; /* Center on mobile */
+  }
+
+  .image-preview img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Posts: Make responsive */
+  .user-posts {
+    margin: 0 10px;
+  }
+
+  .post {
+    padding: 15px;
+  }
+
+  .post-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .post-header img {
+    width: 40px;
+    height: 40px;
+  }
+
+  .post-text {
+    font-size: 0.9em;
+  }
+
+  .post-image img {
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .like-comment {
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .like-comment button {
+    padding: 10px;
+    font-size: 16px; /* Touch-friendly */
+  }
+
+  .comments input {
+    width: 100%;
+    padding: 10px;
+  }
+
+  .comment {
+    padding: 8px;
+  }
+
+  /* Menu (delete dropdown): Adjust positioning */
+  .menu .delete-btn {
+    top: 40px; /* Adjust for mobile */
+    right: 10px;
+  }
+
+  /* Footer: Stack columns */
+  footer {
+    flex-direction: column;
+    text-align: center;
+    padding: 20px;
+    gap: 20px;
+  }
+
+  .footer-col {
+    margin-bottom: 20px;
+    max-width: 100%;
+  }
+
+  .footer-col-first {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .footer-links {
+    align-items: center;
+  }
+
+  /* Modal: Full-screen on mobile */
+  .edit-profile-modal {
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+  }
+
+  .modal-content {
+    width: 90%;
+    max-width: none;
+    margin: 20px auto;
+  }
+
+  .header {
+    height: 100px;
+  }
+
+  .profile-pic-container {
+    width: 70px;
+    height: 70px;
+    bottom: -55px;
+  }
+
+  .profile-pic-container img {
+    width: 70px;
+    height: 70px;
+  }
+
+  .form {
+    padding: 40px 20px 20px;
+  }
+
+  .form input, .form textarea {
+    padding: 10px;
+  }
+
+  .buttons {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .save, .cancel {
+    width: 100%;
+  }
+
+  /* Search Results: Adjust for mobile */
+  .search-results {
+    width: 100%;
+    max-height: 200px;
+  }
+
+  .search-result {
+    padding: 10px;
+  }
+
+  /* Ensure touch targets are at least 44px for accessibility */
+  button, a, input, .cat-btn, .menu-item {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Hamburger Menu Styles (add to header in HTML if not present) */
+.hamburger {
+  display: none; /* Hidden on desktop */
 }

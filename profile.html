@@ -40,6 +40,7 @@
       <a href="#" class="active">Profile</a>
       <a href="login.html">Logout</a>
   </div>
+  <button class="hamburger" id="hamburgerBtn">☰</button>
 </header>
 
 <div class="profile-header">
@@ -438,15 +439,16 @@ function toggleComments(i) {
 
 function addComment(e, userId, postIndex) {
   if (e.key === "Enter") {
-    const comment = e.target.value.trim();
-    if (!comment) return;
+    const commentText = e.target.value.trim();
+    if (!commentText) return;
     
     const users = readUsers();
     if (!users[userId]?.posts?.[postIndex]) return;
     
     const post = users[userId].posts[postIndex];
     if (!post.comments) post.comments = [];
-    post.comments.push(comment);
+    // FIX: Store comments as objects with userId and text
+    post.comments.push({ userId: getCurrentId(), text: commentText });
     
     writeUsers(users);
     e.target.value = "";
@@ -519,6 +521,11 @@ function loadPosts() {
   container.innerHTML = "";
   
   filteredPosts.forEach((post, index) => {
+    // FIX: Find the correct index in the user's posts array (not filteredPosts index)
+    const userPosts = users[post.userId]?.posts || [];
+    const postIndexInUser = userPosts.findIndex(p => p.timestamp === post.timestamp);
+    if (postIndexInUser === -1) return; // Skip if not found (shouldn't happen)
+    
     const postEl = document.createElement("div");
     postEl.classList.add("post");
     
@@ -539,10 +546,11 @@ function loadPosts() {
     </div>
 
    ${isOwnPost ? `
-  <div class="menu">
+  <div class="menu" id="menu-${index}">
     <!-- Font Awesome vertical dots icon -->
     <i class="fas fa-ellipsis-h menu-icon" onclick="toggleMenu(${index})"></i>
-    
+    <!-- FIX: Add delete button inside menu (visible on toggle via CSS) -->
+    <button class="delete-btn" onclick="deletePost('${post.userId}', '${post.timestamp}')">Delete</button>
   </div>
 ` : ''}
 
@@ -552,20 +560,23 @@ function loadPosts() {
   <div class="post-text">${post.text}</div>
   ${post.image ? `<div class="post-image"><img src="${post.image}" alt="Post image"></div>` : ""}
   <div class="like-comment">
-    <button onclick="likePost('${post.userId}', ${index})">❤️ ${post.likes || 0}</button>
+    <button onclick="likePost('${post.userId}', ${postIndexInUser})">❤️ ${post.likes || 0}</button>
     <button onclick="toggleComments(${index})">💬 ${post.comments?.length || 0}</button>
   </div>
   <div class="comments" id="comments-${index}" style="display:none;">
-    ${post.comments?.map(c => `<div class='comment'>${c}</div>`).join("") || ""}
-    <input type="text" placeholder="Write a comment..." onkeypress="addComment(event, '${post.userId}', ${index})">
+    ${post.comments?.map(c => {
+      // FIX: Display username with comment (fetch from users data)
+      const commenter = users[c.userId];
+      const username = commenter ? `@${commenter.id}` : '@unknown';
+      return `<div class='comment'><strong>${username}</strong>: ${c.text}</div>`;
+    }).join("") || ""}
+    <input type="text" placeholder="Write a comment..." onkeypress="addComment(event, '${post.userId}', ${postIndexInUser})">
   </div>
 `;
 
     container.appendChild(postEl);
   });
 }
-
-
 function getTimeAgo(date) {
   const seconds = Math.floor((new Date() - date) / 1000);
   
@@ -614,6 +625,7 @@ function refreshSwitcher() {
 
 // Call this once on page load
 document.addEventListener('DOMContentLoaded', refreshSwitcher);
+document.getElementById("searchInput").addEventListener("input", runSearch);
 
 
 function searchUsers(keyword) {
@@ -698,7 +710,21 @@ document.addEventListener('DOMContentLoaded', () => {
   loadPosts();
 });
 
+// Mobile hamburger menu toggle
+document.getElementById("hamburgerBtn").addEventListener("click", () => {
+  document.querySelector("aside.sidebar").classList.toggle("active");
+});
+
+// Close sidebar when clicking outside (optional)
+document.addEventListener("click", (e) => {
+  const sidebar = document.querySelector("aside.sidebar");
+  const hamburger = document.getElementById("hamburgerBtn");
+  if (!sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+    sidebar.classList.remove("active");
+  }
+});
 </script>
+
 
 </body>
 </html>
