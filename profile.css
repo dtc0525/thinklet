@@ -1359,8 +1359,7 @@ footer {
     right: 5px;
 }
 
-  /* Footer: Smaller, centered text, and horizontally aligned with tighter gap between email and phone */
-  footer {
+    footer {
     background-color: #1D1B20;
     color: white;
     padding: 15px 15px; /* Smaller padding */
@@ -1389,8 +1388,8 @@ footer {
   }
 
   .footer-logo {
-    width: 35px; /* Even smaller logo */
-    height: 35px;
+    width: 50px; /* Even smaller logo */
+    height: 50px;
   }
 
   .footer-logo img {
@@ -1402,18 +1401,22 @@ footer {
     font-size: 16px; /* Smaller font */
     font-weight: 700;
     margin-bottom: 5px;
+    align-self: center;
   }
 
   .footer-subtitle {
     font-size: 11px; /* Smaller font */
     color: #bbbbbb;
     margin-top: 3px;
+    gap: 5px;
+    align-self: center;
+
   }
 
   .footer-links {
     display: flex;
     flex-direction: column;
-    gap: 1px; /* Very tight gap for closer spacing between email and phone */
+    gap: 5px; /* Very tight gap for closer spacing between email and phone */
     margin-top: 8px;
   }
 
@@ -1446,6 +1449,13 @@ footer {
     top: 0;
     left: 0;
   }
+
+  .edit-profile-modal .form .save {
+    width: 25%;
+    height: 25%;
+    top: 0;
+    left: 0;
+}
 
   .modal-content {
     width: 90%;

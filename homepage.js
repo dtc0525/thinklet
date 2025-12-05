@@ -87,7 +87,7 @@ function addConstantPost() {
         id: 'thinklet_admin',
         displayName: 'Thinklet Admin',
         username: 'thinklet_admin',
-        profilePic: 'https://i.pravatar.cc/48?u=thinklet-admin',
+        profilePic: 'images/thinklet-admin.png',
         coverColor: '#f7c943',
         bio: 'Welcome to Thinklet!',
         followers: [],
