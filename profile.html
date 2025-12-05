@@ -23,24 +23,21 @@
 <body>
 
 <header>
-  <div class="logo">
-      <div class="logo-icon">
-          <img src="images/Thinklet.png" alt="Thinklet Icon">
-      </div>
-      <span>Thinklet</span>
-  </div>
-
-  <div class="search-container">
-    <input type="search" id="searchInput" placeholder="Search posts, people, categories..." class="search-input">
-    <div id="searchResults" class="search-results"></div>
-  </div>
-
-  <div class="nav-right">
-      <a href="homepage.html">Home</a>
-      <a href="#" class="active">Profile</a>
-      <a href="login.html">Logout</a>
-  </div>
-  <button class="hamburger" id="hamburgerBtn">☰</button>
+    <div class="logo" id="logoToggle">  <!-- Added ID for JS targeting -->
+        <div class="logo-icon">
+            <img src="images/Thinklet.png" alt="Thinklet Icon">
+        </div>
+        <span>Thinklet</span>
+    </div>
+    <div class="search-container">
+        <input type="search" id="searchInput" placeholder="Search posts, people, categories..." class="search-input">
+        <div id="searchResults" class="search-results"></div>
+    </div>
+    <div class="nav-right">
+        <a href="homepage.html">Home</a>
+        <a href="#" class="active">Profile</a>
+        <a href="login.html">Logout</a>
+    </div>
 </header>
 
 <div class="profile-header">
@@ -710,19 +707,25 @@ document.addEventListener('DOMContentLoaded', () => {
   loadPosts();
 });
 
-// Mobile hamburger menu toggle
-document.getElementById("hamburgerBtn").addEventListener("click", () => {
-  document.querySelector("aside.sidebar").classList.toggle("active");
+const logoToggle = document.getElementById("logoToggle");
+const sidebar = document.querySelector("aside.sidebar");
+
+logoToggle.addEventListener("click", (e) => {
+  // Only toggle on mobile
+  if (window.innerWidth <= 768) {
+    sidebar.classList.toggle("active");
+    e.stopPropagation(); // Prevent immediate close from document click
+  }
 });
 
-// Close sidebar when clicking outside (optional)
+// Close sidebar when clicking outside
 document.addEventListener("click", (e) => {
-  const sidebar = document.querySelector("aside.sidebar");
-  const hamburger = document.getElementById("hamburgerBtn");
-  if (!sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+  if (!sidebar.contains(e.target) && !logoToggle.contains(e.target)) {
     sidebar.classList.remove("active");
   }
 });
+
+
 </script>
 
 
