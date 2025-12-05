@@ -11,12 +11,12 @@
 <body>
   <!-- TOPBAR -->
   <header class="topbar">
-        <div class="logo">
-            <div class="logo-icon">
-                <img src="images/Thinklet.png" alt="Thinklet Icon">
-            </div>
-            <span>Thinklet</span>
+        <div class="logo" id="logoToggle">  <!-- Added ID for JS targeting -->
+        <div class="logo-icon">
+            <img src="images/Thinklet.png" alt="Thinklet Icon">
         </div>
+        <span>Thinklet</span>
+    </div>
 
    <div class="search-container">
   <input type="search" id="searchInput" placeholder="Search posts, people, categories..." class="search-input" oninput="runSearch()">

@@ -1103,10 +1103,8 @@ footer {
         display: block;
         transform: translateX(0); /* Slide in when active */
     }
-}
 
-
-  .nav-right a {
+    .nav-right a {
     font-size: 14px;
   }
 
@@ -1502,12 +1500,15 @@ footer {
     min-height: 44px;
     min-width: 44px;
   }
-}
-
-
-
-
-/* Hamburger Menu Styles (add to header in HTML if not present) */
+  /* Hamburger Menu Styles (add to header in HTML if not present) */
 .hamburger {
   display: none; /* Hidden on desktop */
 }
+  
+}
+
+
+
+
+
+

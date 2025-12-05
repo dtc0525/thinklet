@@ -569,3 +569,23 @@ document.addEventListener('click', (e) => {
     results.classList.remove("active");
   }
 });
+
+//toggle sidebar
+
+const logoToggle = document.getElementById("logoToggle");
+const sidebar = document.querySelector("aside.sidebar");
+
+logoToggle.addEventListener("click", (e) => {
+  // Only toggle on mobile
+  if (window.innerWidth <= 768) {
+    sidebar.classList.toggle("active");
+    e.stopPropagation(); // Prevent immediate close from document click
+  }
+});
+
+// Close sidebar when clicking outside
+document.addEventListener("click", (e) => {
+  if (!sidebar.contains(e.target) && !logoToggle.contains(e.target)) {
+    sidebar.classList.remove("active");
+  }
+});
