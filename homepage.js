@@ -327,67 +327,69 @@ function addConstantPost() {
 // =====================================================
 // Category Selection (Form)
 // =====================================================
-categoryButtons.forEach(btn => {
-  btn.addEventListener("click", () => {
-    categoryButtons.forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    selectedCategory = btn.textContent.trim();
+if (categoryButtons && categoryButtons.length > 0) {
+  categoryButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      categoryButtons.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedCategory = btn.textContent.trim();
+    });
   });
-});
+}
 
 // =====================================================
 // Handle New Post Submission
 // =====================================================
-postForm.addEventListener("submit", e => {
-  e.preventDefault();
-  console.log("Form submitted");
+if (postForm) {
+  postForm.addEventListener("submit", e => {
+    e.preventDefault();
+    console.log("Form submitted");
 
-  const text = postText.value.trim();
-  if (!text) {
-    alert("Please write something before posting.");
-    return;
-  }
+    const text = postText?.value.trim();
+    if (!text) {
+      alert("Please write something before posting.");
+      return;
+    }
 
-  const currentUser = getCurrentUser();
-  if (!currentUser) {
-    alert('Please log in first');
-    window.location.href = 'login.html';
-    return;
-  }
+    const currentUser = getCurrentUser();
+    if (!currentUser) {
+      alert('Please log in first');
+      window.location.href = 'login.html';
+      return;
+    }
 
-  console.log("Current user:", currentUser.displayName);
+    console.log("Current user:", currentUser.displayName);
 
-  const files = Array.from(postImageInput.files).slice(0, 4); // limit to first 4 files
-  console.log("Files selected:", files.length);
+    const files = Array.from(postImageInput?.files || []).slice(0, 4);
+    console.log("Files selected:", files.length);
 
-  if (files.length > 4) {
-    alert("Maximum 4 images allowed per post to save storage");
-    return;
-  }
+    if (files.length > 4) {
+      alert("Maximum 4 images allowed per post to save storage");
+      return;
+    }
 
-  if (files.length === 0) {
-    // No images, post immediately
-    console.log("No images, posting text only");
-    saveNewPost([], text, selectedCategory);
-  } else {
-    // Process images
-    console.log("Processing " + files.length + " images...");
-    const imagePromises = files.map((file, index) => {
-      console.log("Reading file " + (index + 1) + ": " + file.name);
-      return readFileAsDataURL(file);
-    });
-    
-    Promise.all(imagePromises)
-      .then(images => {
-        console.log("All images read successfully, saving post...");
-        saveNewPost(images, text, selectedCategory);
-      })
-      .catch(err => {
-        console.error("Error reading files:", err);
-        alert("Error uploading images. Please try again.");
+    if (files.length === 0) {
+      console.log("No images, posting text only");
+      saveNewPost([], text, selectedCategory);
+    } else {
+      console.log("Processing " + files.length + " images...");
+      const imagePromises = files.map((file, index) => {
+        console.log("Reading file " + (index + 1) + ": " + file.name);
+        return readFileAsDataURL(file);
       });
-  }
-});
+      
+      Promise.all(imagePromises)
+        .then(images => {
+          console.log("All images read successfully, saving post...");
+          saveNewPost(images, text, selectedCategory);
+        })
+        .catch(err => {
+          console.error("Error reading files:", err);
+          alert("Error uploading images. Please try again.");
+        });
+    }
+  });
+}
 
 // =====================================================
 // Read File as Base64 with Compression
@@ -462,6 +464,7 @@ function saveNewPost(images, text, category) {
       category: category || "Uncategorized",
       images: images,
       likes: 0,
+      likedBy: [], // track who liked
       comments: [],
       timestamp: new Date().toISOString()
     };
@@ -493,6 +496,11 @@ function saveNewPost(images, text, category) {
 // Load and Display All Posts
 // =====================================================
 function loadPostsFromStorage() {
+  if (!postsContainer) {
+    console.warn("postsContainer not found");
+    return;
+  }
+
   const users = readUsers();
   let allPosts = [];
 
@@ -503,6 +511,8 @@ function loadPostsFromStorage() {
       user.posts.forEach((post, postIndex) => {
         allPosts.push({
           ...post,
+          likedBy: post.likedBy || [],
+          likes: (post.likedBy && post.likedBy.length) || (post.likes || 0),
           userId: userId,
           postIndex: postIndex,
           userName: user.displayName || user.id,
@@ -515,7 +525,7 @@ function loadPostsFromStorage() {
   // Sort by date (newest first)
   allPosts.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 
-  // Apply category filter if needed
+  // Apply category filter
   const activeCategory = document.querySelector('.category-btn.active');
   const selectedFilter = activeCategory ? activeCategory.dataset.category : 'All';
   
@@ -559,6 +569,17 @@ function displayPost(post) {
     }).join("");
   }
 
+  // Liked-by HTML (show up to 3 usernames)
+  let likedByHTML = "";
+  const likedBy = post.likedBy || [];
+  if (likedBy.length > 0) {
+    const users = readUsers();
+    const names = likedBy.map(id => (users[id]?.displayName ? `@${users[id].id}` : `@${id}`));
+    const show = names.slice(0,3).join(', ');
+    const more = likedBy.length > 3 ? ` +${likedBy.length - 3} more` : '';
+    likedByHTML = `<div class="liked-by">Liked by ${show}${more}</div>`;
+  }
+
   postEl.innerHTML = `
     <div class="post-head">
       <div class="post-left">
@@ -587,7 +608,7 @@ function displayPost(post) {
       <button class="like-btn" data-likes="${post.likes || 0}">❤️ ${post.likes || 0}</button>
       <button class="comment-btn">💬 Comment</button>
     </div>
-
+    ${likedByHTML}
     <div class="comment-area" style="display: none;">
       ${commentHTML}
       <input type="text" class="comment-input" placeholder="Write a comment...">
@@ -648,18 +669,44 @@ function displayPost(post) {
 }
 
 // =====================================================
-// Like Post
+// Like Post (toggle who liked)
 // =====================================================
 function likePost(userId, postIndex) {
   const users = readUsers();
   if (!users[userId]?.posts?.[postIndex]) return;
 
   const post = users[userId].posts[postIndex];
-  post.likes = (post.likes || 0) + 1;
+  post.likedBy = post.likedBy || [];
+  const actor = getCurrentId();
+  if (!actor) return;
+
+  const already = post.likedBy.indexOf(actor);
+  let createdNotif = false;
+  if (already === -1) {
+    post.likedBy.unshift(actor);
+    createdNotif = true;
+  } else {
+    post.likedBy.splice(already, 1);
+  }
+
+  post.likes = post.likedBy.length; // keep numeric count in sync
 
   writeUsers(users);
   postsContainer.innerHTML = "";
   loadPostsFromStorage();
+
+  // notify post owner only when newly liked
+  if (createdNotif && actor && actor !== userId) {
+    try {
+      addNotification({
+        to: userId,
+        from: actor,
+        type: 'like',
+        postId: post.timestamp || null,
+        postSnippet: post.text || ''
+      });
+    } catch(e){ console.warn('notifications not available', e); }
+  }
 }
 
 // =====================================================
@@ -675,6 +722,21 @@ function addComment(userId, postIndex, commentText) {
   post.comments.push({ userId: getCurrentId(), text: commentText });
 
   writeUsers(users);
+
+  // notify post owner (skip if commenter is owner)
+  const actor = getCurrentId();
+  if (actor && actor !== userId) {
+    try {
+      addNotification({
+        to: userId,
+        from: actor,
+        type: 'comment',
+        postId: post.timestamp || null,
+        postSnippet: post.text || '',
+        commentText
+      });
+    } catch(e){ console.warn('notifications not available', e); }
+  }
 }
 
 // =====================================================
@@ -804,4 +866,50 @@ document.addEventListener("click", (e) => {
   if (!sidebar.contains(e.target) && !logoToggle.contains(e.target)) {
     sidebar.classList.remove("active");
   }
+});
+
+// realtime notification handler: update post like/comment counts and show small preview comment
+function handleRealtimeNotification(n) {
+  if (!n) return;
+  // target post element uses data-id="userId-timestamp"
+  const postEl = document.querySelector(`[data-id="${n.to}-${n.postId}"]`);
+  // refresh counts from storage (authoritative)
+  const users = readUsers();
+  const author = users[n.to];
+  if (!author) return;
+  const post = (author.posts || []).find(p => String(p.timestamp) === String(n.postId));
+  if (!post) return;
+
+  // Update like button text if present
+  if (postEl) {
+    const likeBtn = postEl.querySelector('.like-btn');
+    if (likeBtn) likeBtn.textContent = `❤️ ${post.likes || 0}`;
+
+    // Update comment count button and optionally append preview comment
+    const commentBtn = postEl.querySelector('.comment-btn');
+    if (commentBtn) commentBtn.textContent = `💬 ${post.comments?.length || 0}`;
+
+    if (n.type === 'comment' && n.commentText) {
+      const commentsContainer = postEl.querySelector('.comment-area');
+      if (commentsContainer) {
+        // prepend a small preview of the new comment
+        const usersMap = readUsers();
+        const actor = usersMap[n.from] || { displayName: n.from, id: n.from };
+        const preview = document.createElement('div');
+        preview.className = 'comment';
+        preview.innerHTML = `<strong>@${actor.id || actor.displayName}</strong>: ${n.commentText}`;
+        commentsContainer.insertBefore(preview, commentsContainer.querySelector('input') || null);
+      }
+    }
+  }
+}
+
+// register listener so homepage updates immediately
+window.addEventListener('notifications-updated', (e) => {
+  try { handleRealtimeNotification(e.detail); } catch(err){ console.warn('realtime notif handler failed', err); }
+});
+window.addEventListener('notifications-changed', () => {
+  // re-render posts list to be safe when many changes occur
+  postsContainer.innerHTML = "";
+  loadPostsFromStorage();
 });

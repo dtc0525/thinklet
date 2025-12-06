@@ -593,7 +593,7 @@ header {
   z-index: 10;
 }
 
-.upload-icon {
+upload-icon {
   position: absolute;
   bottom: 0;
   right: 0;
@@ -1013,6 +1013,34 @@ footer {
 .menu-options.active {
   display: block;
 }
+
+/* Notifications dropdown (copied from homepage.css) */
+.notifications-dropdown {
+  position: absolute;
+  right: 0;
+  top: 30px;
+  width: 320px;
+  max-height: 360px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid rgba(0,0,0,0.08);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  border-radius: 8px;
+  display: none;
+  z-index: 1200;
+  padding: 8px;
+}
+
+.notifications-dropdown.active { display: block; }
+
+.notif-row { display:flex; gap:10px; padding:8px; border-radius:6px; align-items:center; }
+.notif-row.unread { background:#f6f8fa; }
+.notif-row img { width:40px; height:40px; border-radius:50%; object-fit:cover; }
+.notif-body { flex:1; font-size:13px; }
+.notif-msg { margin-bottom:4px; color:#111; }
+.notif-meta { color:#777; font-size:12px; }
+.notif-actions { margin-left:6px; }
+.notif-empty { padding:14px; text-align:center; color:#777; }
 
 @media (max-width: 768px) {
     /* Remove the column layout for desktop */
@@ -1515,6 +1543,21 @@ footer {
   display: none; /* Hidden on desktop */
 }
   
+}
+
+/* ...existing code... */
+
+.liked-by {
+  font-size: 12px;
+  color: #666;
+  margin-top: 8px;
+  padding: 6px 0;
+  font-weight: 500;
+}
+
+.liked-by strong {
+  font-weight: 600;
+  color: #222;
 }
 
 

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Thinklet | Notifications</title>
+  <link rel="stylesheet" href="notifications.css">
+  <link rel="stylesheet" href="homepage.css"> <!-- reuse layout styles -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="icon" type="image/x-icon" href="images/Thinklet.png">
+</head>
+<body>
+  <!-- Header (same structure as other pages) -->
+  <header class="topbar">
+    <div class="logo" id="logoToggle">
+      <div class="logo-icon"><img src="images/Thinklet.png" alt="Thinklet Icon"></div>
+      <span>Thinklet</span>
+    </div>
+
+    <div class="search-container">
+      <input type="search" id="searchInput" placeholder="Search posts, people, categories..." class="search-input" oninput="runSearch()">
+      <div id="searchResults" class="search-results"></div>
+    </div>
+
+    <div class="nav-right">
+      <a href="homepage.html">Home</a>
+      <a href="profile.html">Your Profile</a>
+      <!-- notifications bell kept for consistency -->
+      <div id="notifications" style="position:relative;display:inline-block;margin-left:12px;">
+        <button id="notificationsToggle" aria-label="Notifications" style="background:none;border:none;cursor:pointer;font-size:18px;position:relative;">
+          <i class="fas fa-bell"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout notifications-layout">
+    <!-- Sidebar (yellow) -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="section-title">Menu</div>
+        <nav class="menu-list">
+          <a href="homepage.html" class="menu-item">Home</a>
+          <a href="#" class="menu-item">Write</a>
+          <a href="profile.html" class="menu-item">Profile</a>
+          <a href="notifications.html" class="menu-item active">Notifications</a>
+          <a href="login.html" class="menu-item">Log out</a>
+        </nav>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-title">Categories</div>
+        <nav class="category-list">
+          <a class="menu-item">Lifestyle</a>
+          <a class="menu-item">Travel</a>
+          <a class="menu-item">Food & Recipes</a>
+          <a class="menu-item">Health & Wellness</a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main notifications-main">
+      <div class="notifications-header">
+        <h2>Notifications</h2>
+        <div class="notifications-actions">
+          <button id="markAllReadBtn" class="btn-mark-all">Mark all read</button>
+        </div>
+      </div>
+
+      <div id="notificationsList" class="notifications-list">
+        <!-- JS will render notification rows here -->
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    <!-- reuse footer from other pages -->
+    <div class="footer-col footer-col-first">
+      <div class="footer-logo"><img src="images/ThinkletInverted.png" alt="Thinklet Icon"></div>
+      <div class="footer-text">
+        <div><h4 class="footer-title">Thinklet</h4><p class="footer-subtitle">Share ideas, Inspire Minds</p></div>
+        <div class="footer-links">
+          <a href="#"><i class="fab fa-facebook"></i> Thinklet</a>
+          <a href="#">𝕏 @thinklet</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-col"><h4 class="footer-title">Contact Us</h4><div class="footer-links"><a href="mailto:officialthinklet@gmail.com">officialthinklet@gmail.com</a><a href="tel:+639123456789">0912 345 6789</a></div></div>
+    <div class="footer-col"><h4 class="footer-title">Data Protection</h4><div class="footer-links"><a href="privacypolicy.html">Privacy Policy</a></div></div>
+    <div class="footer-bottom">© 2025 Thinklet. All Rights Reserved.</div>
+  </footer>
+
+  <!-- scripts: notifications core then page renderer then homepage/profile helpers -->
+  <script src="notifications.js"></script>
+  <script src="notifications-page.js"></script>
+  <script src="homepage.js"></script> <!-- optional: keep search and header behavior -->
+</body>
+</html>

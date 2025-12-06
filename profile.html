@@ -44,6 +44,14 @@
         <a href="homepage.html">Home</a>
         <a href="#" class="active">Profile</a>
         <a href="login.html">Logout</a>
+
+        <!-- Notifications bell (link to notifications.html) -->
+        <div id="notifications" class="notifications" style="position:relative;display:inline-block;margin-left:12px;">
+          <a id="notificationsToggle" href="notifications.html" aria-label="Notifications" style="background:none;border:none;cursor:pointer;font-size:18px;position:relative;">
+            <i class="fas fa-bell"></i>
+          </a>
+          <div id="notificationsDropdown" class="notifications-dropdown"></div>
+        </div>
     </div>
 </header>
 
@@ -77,7 +85,7 @@
         <nav class="menu-list">
   <a href="homepage.html" class="menu-item">Home</a>
   <a href="#" class="menu-item">Write</a>
-  <a href="#" class="menu-item">Notifications</a>
+  <a href="notifications.html" class="menu-item">Notifications</a>
 
         <div class="menu-item" style="padding:0; margin-top:10px;">
           <label for="accountSwitcher" style="display:block; font-weight:700; margin-bottom:6px;">Switch Profile</label>
@@ -223,6 +231,8 @@
 
 </main>
 
+<!-- load notifications script first -->
+<script src="notifications.js"></script>
 <script src="profile.js"></script>
 </body>
 </html>

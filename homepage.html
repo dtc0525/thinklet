@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="homepage.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="icon" type="image/x-icon" href="images/Thinklet.png">
+  <!-- Load notifications.js FIRST so addNotification is available -->
+  <script src="notifications.js"></script>
 </head>
 <body>
   <!-- TOPBAR -->
@@ -25,6 +27,14 @@
 
     <div class="nav-right">
       <a href="profile.html">Your Profile</a>
+
+      <!-- Notifications: link to notifications.html -->
+      <div id="notifications" class="notifications" style="position:relative;display:inline-block;margin-left:12px;">
+        <a id="notificationsToggle" href="notifications.html" aria-label="Notifications" style="background:none;border:none;cursor:pointer;font-size:18px;position:relative;">
+          <i class="fas fa-bell"></i>
+        </a>
+        <div id="notificationsDropdown" class="notifications-dropdown"></div>
+      </div>
     </div>
   </header>
 
@@ -39,7 +49,7 @@
           <a href="#" class="menu-item active">Home</a>
           <a href="#" class="menu-item">Write</a>
           <a href="profile.html" class="menu-item">Profile</a>
-          <a href="#" class="menu-item">Notifications</a>
+          <a href="notifications.html" class="menu-item">Notifications</a>
           <a href="login.html" class="menu-item">Log out</a>
         </nav>
       </div>
@@ -130,6 +140,7 @@
         </div>
     </footer>
 
+  <!-- Load scripts at end, but notifications.js already loaded above -->
   <script src="homepage.js"></script>
 </body>
 </html>

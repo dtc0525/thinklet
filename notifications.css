@@ -1,0 +1,177 @@
+/* Page layout tweaks for notifications page */
+
+body { background: #efefef; }
+
+.notifications-layout .sidebar {
+  background: #f6c23e;
+  color: #222;
+  min-height: calc(100vh - 72px);
+  padding-top: 24px;
+}
+
+.notifications-main {
+  background: #efefef;
+  padding: 28px 40px;
+  min-height: calc(100vh - 72px);
+}
+
+/* Header inside main */
+.notifications-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.notifications-header h2 {
+  margin: 0;
+  font-size: 22px;
+  color: #222;
+}
+
+.btn-mark-all {
+  background: #fff;
+  border: 1px solid #ddd;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* list container */
+.notifications-list {
+  background: #f5f5f5;
+  border-radius: 8px;
+  padding: 18px;
+  min-height: 300px;
+}
+
+/* each notification card */
+.notif-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.notif-card.unread {
+  border-left: 4px solid #d6a925;
+}
+
+.notif-card.highlight {
+  animation: notifGlow 2s ease-in-out;
+  box-shadow: 0 8px 24px rgba(0,120,255,0.12);
+  border-left-color: #1a73e8;
+}
+
+@keyframes notifGlow {
+  0% { transform: translateY(-6px); opacity: 0.98; }
+  50% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-2px); opacity: 1; }
+}
+
+.notif-card .avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.notif-card .avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.notif-card .content {
+  flex: 1;
+}
+
+.notif-card .content .title {
+  font-weight: 700;
+  color: #222;
+  margin-bottom: 6px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.notif-card .content .body {
+  color: #444;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.notif-card .meta {
+  color: #888;
+  font-size: 12px;
+}
+
+/* right actions (three dot) */
+.notif-card .actions {
+  margin-left: 8px;
+  display:flex;
+  align-items:flex-start;
+  gap:6px;
+}
+
+.actions button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #666;
+}
+
+.actions .menu {
+  padding: 6px;
+  border-radius: 6px;
+}
+
+.empty-state {
+  padding: 28px;
+  text-align: center;
+  color: #777;
+}
+
+/* three-dot menu popup (simple) */
+.menu-popup {
+  position: absolute;
+  background: #fff;
+  border: 1px solid #ddd;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  padding: 8px;
+  border-radius: 6px;
+  display: none;
+}
+
+.menu-popup.show { display:block; }
+
+.liked-by {
+  font-size: 12px;
+  color: #666;
+  margin-top: 8px;
+  padding: 6px 0;
+  font-weight: 500;
+}
+
+.liked-by strong {
+  font-weight: 600;
+  color: #222;
+}
+
+/* Extra details (reactors, commenters, followers) */
+.notif-card .content > div[style*="margin-top"] {
+  padding: 6px 0;
+  border-top: 1px solid #f0f0f0;
+  margin-top: 8px !important;
+}
+
+/* responsive */
+@media (max-width: 840px) {
+  .notifications-main { padding: 18px; }
+  .notif-card { padding: 10px; }
+}

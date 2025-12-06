@@ -68,16 +68,29 @@ if (followBtnEl) {
     currentUser.following = currentUser.following || [];
     profileUser.followers = profileUser.followers || [];
 
+    let didFollow = false;
     if (currentUser.following.includes(profileId)) {
       currentUser.following = currentUser.following.filter(f => f !== profileId);
       profileUser.followers = profileUser.followers.filter(f => f !== currentId);
     } else {
       currentUser.following.push(profileId);
       profileUser.followers.push(currentId);
+      didFollow = true;
     }
 
     writeUsers(users);
     loadCurrentProfile();
+
+    // if just followed, create notification to profile owner
+    if (didFollow && currentId !== profileId) {
+      try {
+        addNotification({
+          to: profileId,
+          from: currentId,
+          type: 'follow'
+        });
+      } catch(e){ console.warn('notifications not available', e); }
+    }
   });
 }
 
@@ -237,7 +250,7 @@ if (imageUpload) {
   });
 }
 
-// Submit new post (profile page)
+// Submit new post (profile page) — ensure likedBy is initialized
 const submitPostBtn = document.getElementById("submitPost");
 if (submitPostBtn) {
   submitPostBtn.addEventListener("click", () => {
@@ -262,6 +275,7 @@ if (submitPostBtn) {
       images: uploadedImage ? [uploadedImage] : [],
       category: selectedCategory || "Uncategorized",
       likes: 0,
+      likedBy: [], // track who liked
       comments: [],
       userId: currentId,
       userName: user.displayName,
@@ -288,7 +302,7 @@ if (submitPostBtn) {
   });
 }
 
-// Load and display posts (profile-specific)
+// Load and display posts (profile-specific) — include likedBy & show likers
 function loadPosts() {
   const container = document.getElementById("postsContainer");
   if (!container) return;
@@ -315,6 +329,14 @@ function loadPosts() {
 
   container.innerHTML = "";
   filtered.forEach((post, idx) => {
+    // build liked-by preview
+    const likedBy = post.likedBy || [];
+    let likedByText = '';
+    if (likedBy.length) {
+      const names = likedBy.map(id => (users[id]?.displayName ? `@${users[id].id}` : `@${id}`));
+      likedByText = `<div class="liked-by">Liked by ${names.slice(0,3).join(', ')}${likedBy.length>3 ? ' +'+(likedBy.length-3)+' more' : ''}</div>`;
+    }
+
     const postEl = document.createElement("div");
     postEl.className = "post";
     const timeString = post.timestamp ? getTimeAgo(new Date(post.timestamp)) : "Just now";
@@ -342,6 +364,7 @@ function loadPosts() {
         <button onclick="likePost('${post.userId}', ${idx})">❤️ ${post.likes || 0}</button>
         <button onclick="toggleComments(${idx})">💬 ${post.comments?.length || 0}</button>
       </div>
+      ${likedByText}
       <div class="comments" id="comments-${idx}" style="display:none;">${(post.comments||[]).map(c => {
         const commenter = users[c.userId];
         const username = commenter ? `@${commenter.id}` : '@unknown';
@@ -350,6 +373,39 @@ function loadPosts() {
     `;
     container.appendChild(postEl);
   });
+}
+
+// Like handling on profile page — toggle likedBy (same logic)
+function likePost(userId, postIndex) {
+  const users = readUsers();
+  if (!users[userId]?.posts?.[postIndex]) return;
+  const post = users[userId].posts[postIndex];
+  post.likedBy = post.likedBy || [];
+  const actor = getCurrentId();
+  if (!actor) return;
+  const already = post.likedBy.indexOf(actor);
+  let createdNotif = false;
+  if (already === -1) {
+    post.likedBy.unshift(actor);
+    createdNotif = true;
+  } else {
+    post.likedBy.splice(already, 1);
+  }
+  post.likes = post.likedBy.length;
+  writeUsers(users);
+  loadPosts();
+
+  if (createdNotif && actor !== userId) {
+    try {
+      addNotification({
+        to: userId,
+        from: actor,
+        type: 'like',
+        postId: post.timestamp || null,
+        postSnippet: post.text || ''
+      });
+    } catch(e){ console.warn('notifications not available', e); }
+  }
 }
 
 // Utility functions used above
@@ -377,6 +433,22 @@ function likePost(userId, postIndex) {
   post.likes = (post.likes || 0) + 1;
   writeUsers(users);
   loadPosts();
+
+  // notify post owner (don't notify if actor likes own post)
+  const actor = getCurrentId();
+  try {
+    if (actor && actor !== userId) {
+      addNotification({
+        to: userId,
+        from: actor,
+        type: 'like',
+        postId: post.timestamp || null,
+        postSnippet: post.text || ''
+      });
+    }
+  } catch (e) {
+    console.warn('notifications not available', e);
+  }
 }
 
 function toggleComments(i) {
@@ -396,6 +468,23 @@ function addComment(e, userId, postIndex) {
     writeUsers(users);
     e.target.value = "";
     loadPosts();
+
+    // notify post owner (skip if commenter is owner)
+    const actor = getCurrentId();
+    try {
+      if (actor && actor !== userId) {
+        addNotification({
+          to: userId,
+          from: actor,
+          type: 'comment',
+          postId: post.timestamp || null,
+          postSnippet: post.text || '',
+          commentText
+        });
+      }
+    } catch (err) {
+      console.warn('notifications not available', err);
+    }
   }
 }
 
@@ -490,6 +579,52 @@ document.addEventListener('click', (e) => {
     results.classList.remove("active");
   }
 });
+
+// Realtime notification handler for profile page
+function handleRealtimeNotificationProfile(n) {
+  if (!n) return;
+  const users = readUsers();
+
+  // If follow notification targeted to profile currently viewed, update followers count
+  const profileId = getProfileUserId();
+  if (n.type === 'follow' && n.to === profileId) {
+    const profileUser = users[profileId];
+    if (profileUser) {
+      const countEl = document.getElementById('followersCount');
+      if (countEl) countEl.textContent = (profileUser.followers || []).length;
+    }
+  }
+
+  // If like/comment on a post of this profile page, update the post element
+  const postEl = document.querySelector(`[data-id="${n.to}-${n.postId}"]`);
+  if (postEl) {
+    const author = users[n.to];
+    const post = (author.posts || []).find(p => String(p.timestamp) === String(n.postId));
+    if (post) {
+      const likeBtn = postEl.querySelector('button[onclick^="likePost"]') || postEl.querySelector('.like-btn');
+      if (likeBtn) likeBtn.textContent = `❤️ ${post.likes || 0}`;
+      const commentBtn = postEl.querySelector('button[onclick^="toggleComments"]') || postEl.querySelector('.comment-btn');
+      if (commentBtn) commentBtn.textContent = `💬 ${post.comments?.length || 0}`;
+
+      if (n.type === 'comment' && n.commentText) {
+        const commentsContainer = postEl.querySelector('.comments');
+        if (commentsContainer) {
+          const actor = users[n.from] || { displayName: n.from, id: n.from };
+          const preview = document.createElement('div');
+          preview.className = 'comment';
+          preview.innerHTML = `<strong>@${actor.id || actor.displayName}</strong>: ${n.commentText}`;
+          // insert before input
+          const input = commentsContainer.querySelector('input[type="text"]');
+          commentsContainer.insertBefore(preview, input || null);
+        }
+      }
+    }
+  }
+}
+
+// register listeners
+window.addEventListener('notifications-updated', (e) => { try { handleRealtimeNotificationProfile(e.detail); } catch(err){ console.warn(err); } });
+window.addEventListener('notifications-changed', () => { loadPosts(); loadCurrentProfile(); });
 
 // Init
 document.addEventListener('DOMContentLoaded', () => {
