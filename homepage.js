@@ -249,7 +249,8 @@ function addConstantPost() {
 			userName: users['thinklet_admin'].displayName,
 			userPic: adminPic
 		});
-		localStorage.setItem("posts", JSON.stringify(posts));
+		if (typeof safeSet === 'function') safeSet('posts', posts);
+		else localStorage.setItem("posts", JSON.stringify(posts));
 
 		// If displayPost is available, show immediately
 		if (typeof displayPost === 'function') displayPost(posts[0], true);
@@ -341,53 +342,65 @@ if (categoryButtons && categoryButtons.length > 0) {
 // Handle New Post Submission
 // =====================================================
 if (postForm) {
-  postForm.addEventListener("submit", e => {
+  // Image preview for post form
+const imagePreview = document.createElement('div');
+imagePreview.className = 'image-preview';
+postImageInput?.parentNode?.insertBefore(imagePreview, postImageInput.nextSibling);
+
+let uploadedImages = [];
+postImageInput?.addEventListener('change', function() {
+  uploadedImages = [];
+  imagePreview.innerHTML = '';
+  const files = Array.from(postImageInput.files).slice(0, 4);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      uploadedImages.push(e.target.result);
+      const img = document.createElement('img');
+      img.src = e.target.result;
+      img.style.maxWidth = '120px';
+      img.style.margin = '6px';
+      imagePreview.appendChild(img);
+    };
+    reader.readAsDataURL(file);
+  });
+});
+
+// Category selection for post form
+let selectedPostCategory = "";
+categoryButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    categoryButtons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedPostCategory = btn.textContent.trim();
+  });
+});
+// Default to first category
+if (categoryButtons.length > 0) {
+  selectedPostCategory = categoryButtons[0].textContent.trim();
+  categoryButtons[0].classList.add('active');
+}
+
+  postForm.addEventListener("submit", async e => {
     e.preventDefault();
-    console.log("Form submitted");
-
-    const text = postText?.value.trim();
+    const text = postText.value.trim();
     if (!text) {
-      alert("Please write something before posting.");
+      alert("Please enter some text for your post.");
       return;
     }
-
-    const currentUser = getCurrentUser();
-    if (!currentUser) {
-      alert('Please log in first');
-      window.location.href = 'login.html';
-      return;
+    const images = uploadedImages.slice(0, 4);
+    const category = selectedPostCategory || "Latest";
+    saveNewPost(images, text, category);
+    postText.value = "";
+    postImageInput.value = "";
+    imagePreview.innerHTML = "";
+    uploadedImages = [];
+    categoryButtons.forEach(b => b.classList.remove('active'));
+    if (categoryButtons.length > 0) {
+      categoryButtons[0].classList.add('active');
+      selectedPostCategory = categoryButtons[0].textContent.trim();
     }
-
-    console.log("Current user:", currentUser.displayName);
-
-    const files = Array.from(postImageInput?.files || []).slice(0, 4);
-    console.log("Files selected:", files.length);
-
-    if (files.length > 4) {
-      alert("Maximum 4 images allowed per post to save storage");
-      return;
-    }
-
-    if (files.length === 0) {
-      console.log("No images, posting text only");
-      saveNewPost([], text, selectedCategory);
-    } else {
-      console.log("Processing " + files.length + " images...");
-      const imagePromises = files.map((file, index) => {
-        console.log("Reading file " + (index + 1) + ": " + file.name);
-        return readFileAsDataURL(file);
-      });
-      
-      Promise.all(imagePromises)
-        .then(images => {
-          console.log("All images read successfully, saving post...");
-          saveNewPost(images, text, selectedCategory);
-        })
-        .catch(err => {
-          console.error("Error reading files:", err);
-          alert("Error uploading images. Please try again.");
-        });
-    }
+    loadPostsFromStorage();
   });
 }
 
@@ -444,7 +457,7 @@ function readFileAsDataURL(file) {
 // =====================================================
 function saveNewPost(images, text, category) {
   try {
-    console.log("Saving post with " + images.length + " images");
+    console.log("Saving post with " + (images?.length || 0) + " images");
     
     const users = readUsers();
     const userId = getCurrentId();
@@ -459,33 +472,52 @@ function saveNewPost(images, text, category) {
       users[userId].posts = [];
     }
 
+    // use 'timestamp' consistently (ISO string)
+    const ts = new Date().toISOString();
     const newPost = {
       text: text,
       category: category || "Uncategorized",
-      images: images,
+      images: images || [],
       likes: 0,
       likedBy: [], // track who liked
       comments: [],
-      timestamp: new Date().toISOString()
+      timestamp: ts,
+      userId: userId
     };
 
+    // add to user's post list
     users[userId].posts.unshift(newPost);
     writeUsers(users);
 
+    // persist to global unified posts array as well (keeps both in sync)
+    const posts = JSON.parse(localStorage.getItem("posts") || "[]");
+    posts.unshift({
+      ...newPost,
+      userName: users[userId].displayName || userId,
+      userPic: users[userId].profilePic || 'images/def-profile.png'
+    });
+    if (typeof safeSet === 'function') safeSet('posts', posts);
+    else localStorage.setItem("posts", JSON.stringify(posts));
+
+    // emit event so profile page (and other UI) reloads immediately
+    try { window.dispatchEvent(new CustomEvent('posts-changed', { detail: newPost })); } catch(e){}
+
     console.log("Post saved successfully");
 
-    // Reset form
-    postForm.reset();
-    postText.value = "";
-    postImageInput.value = "";
+    // Reset form UI if present
+    try { postForm?.reset(); } catch(e){}
+    if (postText) postText.value = "";
+    try { postImageInput.value = ""; } catch(e){}
     categoryButtons.forEach(b => b.classList.remove("active"));
     selectedCategory = "Latest";
 
     // Refresh posts display
-    postsContainer.innerHTML = "";
-    loadPostsFromStorage();
+    if (postsContainer) {
+      postsContainer.innerHTML = "";
+      loadPostsFromStorage();
+    }
     
-    alert("Post created successfully with " + images.length + " image(s)!");
+    alert("Post created successfully with " + (images?.length || 0) + " image(s)!");
   } catch (error) {
     console.error("Error saving post:", error);
     alert("Error saving post: " + error.message);
@@ -504,13 +536,16 @@ function loadPostsFromStorage() {
   const users = readUsers();
   let allPosts = [];
 
-  // Gather all posts from all users
+  // Gather all posts from all users and normalize timestamp/date
   Object.keys(users).forEach(userId => {
     const user = users[userId];
     if (user.posts && Array.isArray(user.posts)) {
       user.posts.forEach((post, postIndex) => {
+        // normalize legacy 'date' to 'timestamp' if necessary
+        const ts = post.timestamp || post.date || post.ts || new Date().toISOString();
         allPosts.push({
           ...post,
+          timestamp: ts,
           likedBy: post.likedBy || [],
           likes: (post.likedBy && post.likedBy.length) || (post.likes || 0),
           userId: userId,
@@ -522,7 +557,26 @@ function loadPostsFromStorage() {
     }
   });
 
-  // Sort by date (newest first)
+  // Also include unified global posts if any (avoid duplicates by timestamp+userId)
+  const unified = JSON.parse(localStorage.getItem("posts") || "[]");
+  unified.forEach(p => {
+    const pTs = p.timestamp || p.date || p.ts || null;
+    const exists = allPosts.some(ap => ap.userId === p.userId && (ap.timestamp === pTs));
+    if (!exists) {
+      allPosts.push({
+        ...p,
+        timestamp: pTs || new Date().toISOString(),
+        likedBy: p.likedBy || [],
+        likes: (p.likedBy && p.likedBy.length) || (p.likes || 0),
+        userId: p.userId,
+        postIndex: p.postIndex || 0,
+        userName: p.userName || p.displayName || p.userId,
+        userPic: p.userPic || 'images/def-profile.png'
+      });
+    }
+  });
+
+  // Sort by date (newest first) using normalized timestamp
   allPosts.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 
   // Apply category filter
@@ -868,48 +922,84 @@ document.addEventListener("click", (e) => {
   }
 });
 
-// realtime notification handler: update post like/comment counts and show small preview comment
-function handleRealtimeNotification(n) {
-  if (!n) return;
-  // target post element uses data-id="userId-timestamp"
-  const postEl = document.querySelector(`[data-id="${n.to}-${n.postId}"]`);
-  // refresh counts from storage (authoritative)
-  const users = readUsers();
-  const author = users[n.to];
-  if (!author) return;
-  const post = (author.posts || []).find(p => String(p.timestamp) === String(n.postId));
-  if (!post) return;
-
-  // Update like button text if present
-  if (postEl) {
-    const likeBtn = postEl.querySelector('.like-btn');
-    if (likeBtn) likeBtn.textContent = `❤️ ${post.likes || 0}`;
-
-    // Update comment count button and optionally append preview comment
-    const commentBtn = postEl.querySelector('.comment-btn');
-    if (commentBtn) commentBtn.textContent = `💬 ${post.comments?.length || 0}`;
-
-    if (n.type === 'comment' && n.commentText) {
-      const commentsContainer = postEl.querySelector('.comment-area');
-      if (commentsContainer) {
-        // prepend a small preview of the new comment
-        const usersMap = readUsers();
-        const actor = usersMap[n.from] || { displayName: n.from, id: n.from };
-        const preview = document.createElement('div');
-        preview.className = 'comment';
-        preview.innerHTML = `<strong>@${actor.id || actor.displayName}</strong>: ${n.commentText}`;
-        commentsContainer.insertBefore(preview, commentsContainer.querySelector('input') || null);
-      }
-    }
-  }
+// --- replace simple storage writes with safe helpers ---
+function safeSet(key, valueObj) {
+	// valueObj may be the final object (will JSON.stringify here)
+	const str = JSON.stringify(valueObj);
+	try {
+		localStorage.setItem(key, str);
+		return;
+	} catch (err) {
+		// attempt to free space by pruning large base64 images (data: URIs)
+		console.warn('safeSet: quota error while saving', key, err);
+		try {
+			const clone = JSON.parse(JSON.stringify(valueObj)); // deep clone
+			const MAX_LEN = 2000; // keep only reasonably sized data URLs
+			// helper to prune images inside a post/user object
+			function pruneObj(o) {
+				if (!o || typeof o !== 'object') return;
+				// profilePic
+				if (o.profilePic && typeof o.profilePic === 'string' && o.profilePic.startsWith('data:') && o.profilePic.length > MAX_LEN) {
+					o.profilePic = 'images/def-profile.png';
+				}
+				// posts array
+				if (Array.isArray(o.posts)) {
+					o.posts.forEach(post => {
+						if (post.images && Array.isArray(post.images)) {
+							post.images = post.images.filter(img => !(typeof img === 'string' && img.startsWith('data:') && img.length > MAX_LEN));
+							// if images become empty, set to []
+							if (!post.images.length) post.images = [];
+						}
+						// also prune comments images if any legacy field
+						if (post.image && typeof post.image === 'string' && post.image.startsWith('data:') && post.image.length > MAX_LEN) {
+							delete post.image;
+						}
+					});
+				}
+			}
+			// If top-level is users map
+			if (key === 'users') {
+				Object.values(clone).forEach(u => pruneObj(u));
+			} else if (Array.isArray(clone)) {
+				clone.forEach(item => pruneObj(item));
+			} else {
+				pruneObj(clone);
+			}
+			// try again
+			localStorage.setItem(key, JSON.stringify(clone));
+			alert('Storage was full; large images were removed to free space. Try your action again.');
+			console.warn('safeSet: saved after pruning large images for key', key);
+			return;
+		} catch (e2) {
+			console.error('safeSet: failed to save after pruning', e2);
+			alert('Unable to save data: browser storage full. Please clear local storage or remove large images.');
+			throw e2;
+		}
+	}
 }
 
-// register listener so homepage updates immediately
-window.addEventListener('notifications-updated', (e) => {
-  try { handleRealtimeNotification(e.detail); } catch(err){ console.warn('realtime notif handler failed', err); }
-});
-window.addEventListener('notifications-changed', () => {
-  // re-render posts list to be safe when many changes occur
-  postsContainer.innerHTML = "";
-  loadPostsFromStorage();
+// replace writeUsers to use safeSet
+function writeUsers(u) {
+	try {
+		safeSet(LS_USERS, u);
+	} catch (e) {
+		// already handled inside safeSet with user-facing alert
+	}
+}
+
+// Update places where posts are saved, replace localStorage.setItem("posts", ...) with safeSet
+// Example replacements inside file (search and replace in this file):
+// localStorage.setItem("posts", JSON.stringify(posts));
+// -> safeSet('posts', posts);
+
+// react to posts created on profile page (same window)
+window.addEventListener('posts-changed', (e) => {
+  try {
+    if (postsContainer) {
+      postsContainer.innerHTML = "";
+      loadPostsFromStorage();
+    }
+  } catch (err) {
+    console.warn('homepage: posts-changed handler failed', err);
+  }
 });
