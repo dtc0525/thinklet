@@ -151,6 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    // Removed action buttons (mark-read / dots) per request.
     return `<div class="notif-card ${n.read ? 'read' : 'unread'}" data-id="${n.id}">
       <div class="avatar"><img src="${actor.profilePic || 'images/def-profile.png'}" onerror="this.src='images/def-profile.png'"></div>
       <div class="content">
@@ -158,13 +159,9 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="meta">${when}</div>
         ${extraHTML}
       </div>
-      <div class="actions">
-        <button class="mark-read" data-id="${n.id}" title="Mark read"><i class="fas fa-check"></i></button>
-        <button class="dots" data-id="${n.id}" title="More"><i class="fas fa-ellipsis-h"></i></button>
-      </div>
     </div>`;
   }
-
+  
   // helper to generate synthetic notifications from current posts/followers
   function generateSyntheticNotifications(displayId) {
     const users = JSON.parse(localStorage.getItem('users') || '{}');
@@ -284,26 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
     listEl.innerHTML = items.map(n => renderNotificationRow(n)).join('');
 
     // attach handlers
-    listEl.querySelectorAll('.mark-read').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const id = btn.getAttribute('data-id');
-        if (typeof markNotificationRead === 'function') markNotificationRead(id);
-        renderList();
-      });
-    });
-    listEl.querySelectorAll('.dots').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const row = btn.closest('.notif-card');
-        const popup = row.querySelector('.menu-popup');
-        if (popup) popup.classList.toggle('show');
-        else {
-          const newPop = document.createElement('div');
-          newPop.className = 'menu-popup show';
-          newPop.innerHTML = `<div style="padding:4px 8px;cursor:pointer;" onclick="javascript:alert('Not implemented')">Open</div>`;
-          row.appendChild(newPop);
-        }
-      });
-    });
+    // No action buttons present — nothing to attach.
   }
 
   // Insert and highlight new notification in real time
@@ -318,17 +296,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!newNode) return;
     newNode.classList.add('highlight');
     listEl.insertBefore(newNode, listEl.firstChild);
-    // attach handlers for this single node
-    newNode.querySelector('.mark-read')?.addEventListener('click', (e) => {
-      const id = e.target.closest('[data-id]')?.getAttribute('data-id');
-      if (typeof markNotificationRead === 'function') markNotificationRead(id);
-      renderList();
-    });
-    newNode.querySelector('.dots')?.addEventListener('click', (e) => {
-      const row = e.target.closest('.notif-card');
-      const popup = row.querySelector('.menu-popup');
-      if (popup) popup.classList.toggle('show');
-    });
+    // No per-card action handlers required (buttons removed).
     setTimeout(() => newNode.classList.remove('highlight'), 2200);
     updateBellBadge((JSON.parse(localStorage.getItem('notifications') || '[]').filter(i => i.to === displayId && !i.read)).length);
   }
