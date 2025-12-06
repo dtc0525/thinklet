@@ -13,13 +13,14 @@ body { background: #efefef; }
   background: #efefef;
   padding: 28px 40px;
   min-height: calc(100vh - 72px);
+  flex-direction: row;
 }
 
 /* Header inside main */
 .notifications-header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 16px;
   margin-bottom: 18px;
 }
 
@@ -29,12 +30,31 @@ body { background: #efefef; }
   color: #222;
 }
 
+.notifications-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.notifications-actions select {
+  flex: 0 1 auto;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+  min-width: 0;
+}
+
 .btn-mark-all {
   background: #fff;
   border: 1px solid #ddd;
-  padding: 8px 12px;
+  padding: 8px 16px;
   border-radius: 8px;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* list container */
@@ -158,6 +178,82 @@ body { background: #efefef; }
 
 /* responsive */
 @media (max-width: 840px) {
-  .notifications-main { padding: 18px; }
-  .notif-card { padding: 10px; }
+  .notifications-main {
+    padding: 16px 12px;
+    min-height: auto;
+    flex-direction: row;
+  }
+
+  .notifications-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .notifications-header h2 {
+    font-size: 20px;
+  }
+
+  .btn-mark-all {
+    width: 30%;
+    padding: 10px 12px;
+  }
+
+  /* Notification cards */
+  .notif-card {
+    padding: 12px;
+    gap: 10px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+
+  
+  .notif-card .avatar {
+    width: 40px;
+    height: 40px;
+  }
+
+  .notif-card .content .title {
+    font-size: 14px;
+    line-height: 1.3;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .notif-card .content .body {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .notif-card .meta {
+    font-size: 11px;
+  }
+
+  .liked-by {
+    font-size: 11px;
+    margin-top: 6px;
+    padding: 4px 0;
+  }
+
+  /* Extra details section */
+  .notif-card .content > div[style*="margin-top"] {
+    font-size: 11px;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+
+  /* List container */
+  .notifications-list {
+    padding: 12px;
+    border-radius: 6px;
+    flex-direction: row;
+  }
+
+  .empty-state {
+    padding: 20px 12px;
+    font-size: 14px;
+  }
 }
+
+

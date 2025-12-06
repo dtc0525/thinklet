@@ -15,10 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!userSelector && headerEl) {
     userSelector = document.createElement('select');
     userSelector.id = 'notifUserSelector';
-    userSelector.style.marginLeft = '12px';
-    userSelector.style.padding = '6px 8px';
-    userSelector.style.borderRadius = '6px';
-    userSelector.style.border = '1px solid #ddd';
+
     headerEl.querySelector('.notifications-actions')?.prepend(userSelector);
   }
 
