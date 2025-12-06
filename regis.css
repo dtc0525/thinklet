@@ -14,6 +14,14 @@ body {
   flex-direction: column;
 }
 
+/* Add CSS variable and mobile-friendly scrolling support */
+:root { --header-height: 70px; }
+
+html, body {
+  height: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
 /* === Header === */
 .header {
   position: absolute;
@@ -329,6 +337,38 @@ footer {
 
 /* === Responsive Design === */
 @media (max-width: 850px) {
+  /* Make header fixed and reserve space for it, so page can scroll */
+  header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--header-height);
+    padding: 10px 20px;
+    z-index: 120;
+  }
+
+  /* Ensure the main container scrolls under the fixed header */
+  .container {
+    margin-top: var(--header-height); /* push content below header */
+    height: calc(100vh - var(--header-height));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    -ms-overflow-style: auto;
+  }
+
+  /* Make the form content scroll internally if tall */
+  .form-box {
+    max-height: calc(100vh - var(--header-height) - 40px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Small touch targets and padding adjustments for mobile */
+  body {
+    -webkit-overflow-scrolling: touch;
+  }
+
   .container {
     flex-direction: column;
   }
