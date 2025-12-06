@@ -48,9 +48,16 @@ console.log("Category Menu:", categoryMenu);
 // =====================================================
 // INITIALIZATION
 // =====================================================
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   console.log("Homepage loaded");
-  
+
+  // Ensure admin avatar and related posts are normalized before loading UI
+  try {
+    enforceAdminAvatar();
+  } catch (err) {
+    console.error("Error enforcing admin avatar:", err);
+  }
+
   const currentUser = getCurrentUser();
   
   if (!currentUser) {
@@ -65,6 +72,192 @@ document.addEventListener("DOMContentLoaded", () => {
   addConstantPost();
   loadPostsFromStorage();
 });
+
+// =====================================================
+// Admin avatar enforcement (single source of truth)
+// =====================================================
+/**
+ * Ensures the thinklet_admin user exists and uses the canonical
+ * avatar at images/thinklet-admin.png. Also updates any existing
+ * posts to use that avatar so the homepage and profile are consistent.
+ */
+function enforceAdminAvatar() {
+  const ADMIN_ID = 'thinklet_admin';
+  const ADMIN_PIC = 'images/thinklet-admin.png';
+
+  const users = readUsers();
+
+  // ensure admin user exists
+  if (!users[ADMIN_ID]) {
+    users[ADMIN_ID] = {
+      id: ADMIN_ID,
+      displayName: 'Thinklet Admin',
+      bio: 'Welcome to Thinklet!',
+      coverColor: '#f7c943',
+      followers: [],
+      posts: []
+    };
+  }
+
+  // enforce profilePic
+  users[ADMIN_ID].profilePic = ADMIN_PIC;
+  writeUsers(users);
+
+  // update unified posts collection (if used)
+  const posts = JSON.parse(localStorage.getItem("posts") || "[]");
+  let changed = false;
+  for (let p of posts) {
+    if (p.userId === ADMIN_ID) {
+      if (p.userPic !== ADMIN_PIC) {
+        p.userPic = ADMIN_PIC;
+        changed = true;
+      }
+      // also ensure userName is consistent
+      if (p.userName !== users[ADMIN_ID].displayName) {
+        p.userName = users[ADMIN_ID].displayName;
+        changed = true;
+      }
+    }
+  }
+  if (changed) localStorage.setItem("posts", JSON.stringify(posts));
+
+  // update any existing posts inside each user's posts array
+  const allUsers = readUsers();
+  let innerChanged = false;
+  Object.values(allUsers).forEach(u => {
+    if (!u.posts) return;
+    u.posts.forEach(post => {
+      if (post && post.userId === ADMIN_ID) {
+        // historical posts that store author info inside post
+        if (post.userPic !== ADMIN_PIC) {
+          post.userPic = ADMIN_PIC;
+          innerChanged = true;
+        }
+        if (post.userName !== users[ADMIN_ID].displayName) {
+          post.userName = users[ADMIN_ID].displayName;
+          innerChanged = true;
+        }
+      }
+    });
+  });
+  if (innerChanged) writeUsers(allUsers);
+}
+
+/* -------------------------
+   Replace older addConstantPost / duplicates
+   with a single deterministic implementation.
+   ------------------------- */
+function addConstantPost() {
+  const ADMIN_ID = 'thinklet_admin';
+  const ADMIN_PIC = 'images/thinklet-admin.png';
+  const users = readUsers();
+
+  if (!users[ADMIN_ID]) {
+    users[ADMIN_ID] = {
+      id: ADMIN_ID,
+      displayName: 'Thinklet Admin',
+      bio: 'Welcome to Thinklet!',
+      coverColor: '#f7c943',
+      followers: [],
+      posts: []
+    };
+  }
+
+  users[ADMIN_ID].profilePic = ADMIN_PIC;
+
+  // Add welcome post if missing
+  const hasWelcome = Object.values(users).some(u => (u.posts || []).some(p => p && p.isWelcome));
+  if (!hasWelcome) {
+    const welcomePost = {
+      text: "✨ Welcome to Thinklet — Share your thoughts, ideas, and creativity with everyone!",
+      category: "Announcements",
+      images: [],
+      likes: 2,
+      comments: ["Excited to be here!", "Let's make this community great!"],
+      timestamp: new Date().toISOString(),
+      isWelcome: true
+    };
+    users[ADMIN_ID].posts = users[ADMIN_ID].posts || [];
+    users[ADMIN_ID].posts.unshift(welcomePost);
+
+    writeUsers(users);
+
+    // keep unified posts in sync
+    const posts = JSON.parse(localStorage.getItem("posts") || "[]");
+    posts.unshift({
+      ...welcomePost,
+      userId: ADMIN_ID,
+      userName: users[ADMIN_ID].displayName,
+      userPic: ADMIN_PIC
+    });
+    localStorage.setItem("posts", JSON.stringify(posts));
+  } else {
+    // ensure persisted profilePic is correct
+    writeUsers(users);
+  }
+}
+
+// -----------------------------
+// Replace admin image / welcome post logic
+// -----------------------------
+/* removed: pickAdminImage() and duplicate addConstantPost implementations */
+
+// New single addConstantPost that always uses images/thinklet-admin.png
+function addConstantPost() {
+	// Ensure users map exists
+	const users = readUsers();
+	if (!users['thinklet_admin']) {
+		users['thinklet_admin'] = {
+			id: 'thinklet_admin',
+			displayName: 'Thinklet Admin',
+			bio: 'Welcome to Thinklet!',
+			coverColor: '#f7c943',
+			followers: [],
+			posts: []
+		};
+	}
+
+	// Use the chosen admin image from images folder
+	const adminPic = 'images/thinklet-admin.png';
+	users['thinklet_admin'].profilePic = adminPic;
+
+	// Check whether a welcome post already exists anywhere
+	const hasWelcome = Object.values(users).some(u => (u.posts || []).some(p => p && p.isWelcome));
+	if (!hasWelcome) {
+		const welcomePost = {
+			text: "✨ Welcome to Thinklet — Share your thoughts, ideas, and creativity with everyone!",
+			category: "Announcements",
+			images: [],
+			likes: 2,
+			comments: ["Excited to be here!", "Let's make this community great!"],
+			timestamp: new Date().toISOString(),
+			isWelcome: true
+		};
+
+		// Add to admin's posts
+		users['thinklet_admin'].posts = users['thinklet_admin'].posts || [];
+		users['thinklet_admin'].posts.unshift(welcomePost);
+
+		// Persist users
+		writeUsers(users);
+
+		// Also add to unified posts array (if your app uses it)
+		const posts = JSON.parse(localStorage.getItem("posts") || "[]");
+		posts.unshift({
+			...welcomePost,
+			userId: 'thinklet_admin',
+			userName: users['thinklet_admin'].displayName,
+			userPic: adminPic
+		});
+		localStorage.setItem("posts", JSON.stringify(posts));
+
+		// If displayPost is available, show immediately
+		if (typeof displayPost === 'function') displayPost(posts[0], true);
+	} else {
+		// Ensure admin profilePic saved in storage if welcome already exists
+		writeUsers(users);
+	}
+}
 
 // =====================================================
 // Migrate old comments to {userId, text} format
@@ -164,11 +357,11 @@ postForm.addEventListener("submit", e => {
 
   console.log("Current user:", currentUser.displayName);
 
-  const files = Array.from(postImageInput.files);
+  const files = Array.from(postImageInput.files).slice(0, 4); // limit to first 4 files
   console.log("Files selected:", files.length);
 
-  if (files.length > 3) {
-    alert("Maximum 3 images allowed per post to save storage");
+  if (files.length > 4) {
+    alert("Maximum 4 images allowed per post to save storage");
     return;
   }
 

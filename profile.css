@@ -1121,7 +1121,7 @@ footer {
     z-index: 1001;
     color: #333;
     margin-top: 15px;
-    margin-right: ;
+    margin-right: 0px;
   }
 
   /* Profile Header: Keep similar to desktop, adjust for mobile */
